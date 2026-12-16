@@ -24,11 +24,12 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("DB_NAME", "fayis"),
-        "USER": os.getenv("DB_USER", "fayis"),
+        "USER": os.environ["DB_USER"],
         "PASSWORD": os.environ["DB_PASSWORD"],
         "HOST": os.getenv("DB_HOST", "127.0.0.1"),
         "PORT": os.getenv("DB_PORT", "5432"),
         "OPTIONS": {"connect_timeout": 3},
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 LANGUAGE_CODE = "en-in"
@@ -36,3 +37,4 @@ TIME_ZONE = "Asia/Kolkata"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CONTENT_TYPE_NOSNIFF = True

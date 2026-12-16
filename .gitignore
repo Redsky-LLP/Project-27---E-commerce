@@ -3,3 +3,5 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+artifacts/p00/*
+!artifacts/p00/.gitkeep

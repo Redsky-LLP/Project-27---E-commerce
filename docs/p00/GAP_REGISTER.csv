@@ -1,0 +1,7 @@
+gap_id,classification,actual_observation,impact,owner,status,evidence_or_next_action
+P00-GAP-001,DOCUMENTARY_PROVENANCE,Instructions repository URL and approved Git SHA unavailable,Blocks formal source-provenance closure,Product Owner,OPEN,Record exact approved URL and SHA
+P00-GAP-002,DOCUMENTARY_PROVENANCE,Application remote repository URL unavailable,Prevents remote lineage and CI linkage,Technical owner,OPEN,Record authorized remote without publishing
+P00-GAP-003,DOCUMENTARY_APPROVAL,Product Owner and reviewer names/formal approval reference unavailable,Approval was communicated but cannot be independently attributed,Product Owner,OPEN,Attach named approval evidence
+P00-GAP-004,EXTERNAL_VALIDATION,Remote CI result unavailable because no authorized remote exists,Local CI-equivalent result cannot be called remote CI,Technical owner,OPEN,Run pinned workflow after remote authorization
+P00-GAP-005,EVIDENCE_FORMAT,Requested 98 completion format absent from supplied documentation,Provisional Set 04 template cannot be claimed as approved replacement,Product Owner/reviewer,OPEN,Provide or approve exact completion format
+P00-GAP-006,PORTABILITY,Current image evidence is linux/amd64 only,No multi-architecture or OCI portability claim,Platform lead,DEFERRED_TO_P07,Qualify required platforms in P07

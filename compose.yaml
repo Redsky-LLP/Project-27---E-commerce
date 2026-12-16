@@ -1,30 +1,92 @@
+x-app-build: &app-build
+  context: .
+  args:
+    PYTHON_IMAGE: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+
+x-app-common: &app-common
+  image: fayis-p00:local
+  build: *app-build
+  restart: "no"
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  tmpfs:
+    - /tmp:size=16m,mode=1777
+  networks:
+    - backend
+
+x-django-environment: &django-environment
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: fayis
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+
 services:
   db:
-    image: postgres:17
+    image: postgres:17@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
+    restart: "no"
     environment:
       POSTGRES_DB: fayis
-      POSTGRES_USER: fayis
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_USER: fayis_bootstrap
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Set DB_MIGRATOR_PASSWORD in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
+      DB_TEST_PASSWORD: ${DB_TEST_PASSWORD:?Set DB_TEST_PASSWORD in .env}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fayis -d fayis"]
+      test: ["CMD-SHELL", "PGPASSWORD=$${POSTGRES_PASSWORD} pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 20
+      start_period: 5s
     volumes:
-      - fayis_db:/var/lib/postgresql/data
-  app:
-    build: .
+      - db_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - backend
+
+  migrate:
+    <<: *app-common
+    profiles: ["tools"]
     environment:
-      DB_HOST: db
-      DB_NAME: fayis
-      DB_USER: fayis
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      <<: *django-environment
+      DB_USER: fayis_migrator
+      DB_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Set DB_MIGRATOR_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "manage.py", "migrate", "--noinput"]
+
+  app:
+    <<: *app-common
+    environment:
+      <<: *django-environment
+      DB_USER: fayis_app
+      DB_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD in .env}
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
+
+  test:
+    <<: *app-common
+    profiles: ["test"]
+    environment:
+      <<: *django-environment
+      DB_USER: fayis_test
+      DB_PASSWORD: ${DB_TEST_PASSWORD:?Set DB_TEST_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "manage.py", "test", "--verbosity", "2"]
+
 volumes:
-  fayis_db:
+  db_data:
+
+networks:
+  backend:
+    driver: bridge

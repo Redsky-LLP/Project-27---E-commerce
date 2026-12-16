@@ -5,32 +5,48 @@ permissions:
 jobs:
   postgres-smoke:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: fayis
-          POSTGRES_USER: fayis
-          POSTGRES_PASSWORD: ci-disposable-db
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U fayis -d fayis"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 15
+    timeout-minutes: 15
     env:
-      DB_PASSWORD: ci-disposable-db
-      DJANGO_SECRET_KEY: ci-only-django-smoke-test
+      COMPOSE_PROJECT_NAME: fayis-p00-ci
+      DB_ADMIN_PASSWORD: ci-only-admin-not-a-live-secret
+      DB_MIGRATOR_PASSWORD: ci-only-migrator-not-a-live-secret
+      DB_APP_PASSWORD: ci-only-app-not-a-live-secret
+      DB_TEST_PASSWORD: ci-only-test-not-a-live-secret
+      DJANGO_SECRET_KEY: ci-only-django-key-not-a-live-secret
+      APP_PORT: "8000"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - run: python manage.py check
-      - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py migrate --noinput
-      - run: python manage.py seed_demo
-      - run: python manage.py seed_demo
-      - run: python manage.py test
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Record container tooling
+        run: |
+          docker version
+          docker compose version
+      - name: Validate Compose and build pinned image
+        run: |
+          docker compose config --quiet
+          docker compose build
+      - name: Migrate, seed and verify baseline
+        run: |
+          docker compose up -d db
+          docker compose run --rm migrate
+          docker compose run --rm app python manage.py seed_demo
+          docker compose run --rm app python manage.py seed_demo
+          docker compose run --rm app python manage.py shell -c "from preview.models import SyntheticListing; count=SyntheticListing.objects.count(); print(f'synthetic_count={count}'); raise SystemExit(0 if count == 4 else 1)"
+          docker compose run --rm app python manage.py check
+          docker compose run --rm app python manage.py makemigrations --check --dry-run
+          docker compose run --rm app python manage.py verify_db_grants --exercise-denied-ddl
+      - name: Run PostgreSQL test suite
+        run: docker compose --profile test run --rm test
+      - name: Run application health and denied-method smoke
+        run: |
+          docker compose up -d app
+          curl --fail --retry 12 --retry-delay 2 http://127.0.0.1:8000/health/live/
+          curl --fail --retry 12 --retry-delay 2 http://127.0.0.1:8000/health/ready/
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST http://127.0.0.1:8000/)" = "405"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST http://127.0.0.1:8000/health/live/)" = "405"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST http://127.0.0.1:8000/health/ready/)" = "405"
+          docker compose ps
+      - name: Reject obvious live credential material
+        run: "! git grep -nE '(AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|rzp_live_[A-Za-z0-9]+|sk_live_[A-Za-z0-9]+)'"
+      - name: Remove disposable services and data
+        if: always()
+        run: docker compose down --volumes --remove-orphans
