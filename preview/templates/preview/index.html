@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fayis Commerce · P00</title>
+  <style>
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 52rem; color: #23342b; background: #f9f7f0; font: 1rem/1.6 system-ui, sans-serif; }
+    h1 { line-height: 1.15; }
+    ul { list-style: none; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit,minmax(13rem,1fr)); }
+    li { border: 1px solid #cbd4cb; padding: .8rem; background: white; }
+    small { display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>Fayis Commerce · P00 baseline</p>
+    <h1>Synthetic catalogue</h1>
+    <p>Read-only records loaded from PostgreSQL.</p>
+    <ul>
+      {% for listing in listings %}
+        <li><strong>{{ listing.name }}</strong><small>{{ listing.sku }} · {{ listing.category }}</small><span>₹{{ listing.price_rupees }}</span></li>
+      {% empty %}
+        <li>No fixtures loaded. Run <code>python manage.py seed_demo</code>.</li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

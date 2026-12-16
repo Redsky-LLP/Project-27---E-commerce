@@ -1,0 +1,35 @@
+from io import StringIO
+from unittest.mock import patch
+
+from django.core.management import call_command
+from django.db import DatabaseError
+from django.test import TestCase
+
+from .models import SyntheticListing
+
+
+class BaselineTests(TestCase):
+    def test_seed_is_repeatable_and_served_from_database(self):
+        for _ in range(2):
+            call_command("seed_demo", stdout=StringIO())
+        self.assertEqual(SyntheticListing.objects.count(), 4)
+        SyntheticListing.objects.filter(sku="grove-side-table").update(name="Readback sample")
+        self.assertContains(self.client.get("/"), "Readback sample")
+
+    def test_empty_state(self):
+        self.assertContains(self.client.get("/"), "No fixtures loaded.")
+
+    def test_live_and_ready(self):
+        self.assertEqual(self.client.get("/health/live/").json(), {"status": "alive"})
+        self.assertEqual(self.client.get("/health/ready/").json(), {"status": "ready"})
+
+    def test_readiness_failure_is_redacted(self):
+        with patch.object(SyntheticListing.objects, "exists", side_effect=DatabaseError("internal detail")):
+            result = self.client.get("/health/ready/")
+        self.assertEqual(result.status_code, 503)
+        self.assertEqual(result.json(), {"status": "unavailable"})
+
+    def test_public_routes_reject_posts(self):
+        for path in ("/", "/health/live/", "/health/ready/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.post(path).status_code, 405)
