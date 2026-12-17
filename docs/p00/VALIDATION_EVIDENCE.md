@@ -79,8 +79,12 @@ The database grant command additionally exercises an actual denied
 `.github/workflows/baseline-smoke.yml` contains the same pinned-image migration,
 seed, count, grants, tests, endpoint and secret-scan sequence. Its action is
 pinned to an immutable checkout commit. The sequence was executed locally with
-Docker Compose. No authorized remote repository exists, so remote GitHub CI is
-`UNAVAILABLE`; local evidence is not represented as a remote run.
+Docker Compose. At the time of candidate execution, no authorized remote
+repository existed and remote GitHub CI was `UNAVAILABLE`. The local
+CI-equivalent evidence is not represented as a remote run.
+
+Subsequent remote CI evidence is recorded in the post-review reconciliation
+section below.
 
 ## Failures and corrective actions
 
@@ -99,9 +103,70 @@ volume initialized after the correction.
 
 | ID | Technical result | Formal status | Limitation |
 |---|---|---|---|
-| BR-001 | Foundation and isolated run demonstrated | NOT_VERIFIED pending reviewer | Instructions Git SHA/remote linkage unavailable |
+| BR-001 | Foundation and isolated run demonstrated | NOT_VERIFIED pending reviewer | Approved instructions Git SHA and independent reviewer verification outstanding |
 | VA-001 | Greenfield artifact, local Git lineage, build/seed and gaps recorded | BLOCKED for formal PASS | Exact approved instructions Git SHA and attributable approval record unavailable |
-| GC-00-01 | Compose/PostgreSQL migration, seed replay, count, health, grants, tests and local CI-equivalent PASS | BLOCKED for formal PASS | Both repository URLs/instructions SHA and remote CI remain unavailable |
+| GC-00-01 | Compose/PostgreSQL migration, seed replay, count, health, grants, tests and local CI-equivalent PASS | BLOCKED for formal PASS | Approved instructions repository linkage and independent verification of reported remote CI remain outstanding |
 
 No formal Product Owner acceptance, production readiness or release authority
 is claimed.
+
+## Post-review evidence reconciliation - 17 December 2026
+
+The historical candidate execution results above remain unchanged.
+
+### Final tested application revision
+
+- Tested SHA: `14e174a8a731e456e355d2a8ec9430087cd51ab9`
+- Application repository: https://github.com/Redsky-LLP/Project-27---E-commerce
+- Branch: main
+- Local and remote tested SHA match: developer-verified.
+
+### Existing final validation artifacts
+
+- `artifacts/p00/validation-14e174a8a731.md`
+- `artifacts/p00/validation-14e174a8a731.log`
+- `artifacts/p00/repomix-p00-14e174a8a731.json`
+- `artifacts/p00/repomix-manifest-14e174a8a731.json`
+
+### Snapshot integrity
+
+| Check | Result |
+|---|---|
+| Manifest tested SHA | Matches final tested application revision |
+| Expected source files | 27 |
+| Packed source files | 27 |
+| Selected source coverage | 100% |
+| SHA-256 comparison | PASS |
+| Evidence classification | Developer-verified |
+
+Snapshot SHA-256:
+`039b22ac74b76fb76fe83a15e3efa5e441f54dbe269dc2b5b563fe1e4977f5b1`
+
+### Subsequent remote CI evidence
+
+- Remote GitHub Actions result: reported successful.
+- Workflow: https://github.com/Redsky-LLP/Project-27---E-commerce/actions/runs/49850127664
+- PostgreSQL smoke test job: https://github.com/Redsky-LLP/Project-27---E-commerce/actions/runs/49850127664/job/153606814389
+- Independent reviewer access and verification: PENDING.
+
+The reported remote CI result is separate from the historical local
+CI-equivalent execution evidence.
+
+### Evidence preservation
+
+No application tests have been repeated for this documentary reconciliation.
+No existing validation artifacts or Repomix snapshots have been regenerated.
+
+Subsequent documentation-only commits must not be represented as the exact
+application revision previously tested.
+
+### Current formal disposition
+
+P00 technical completion has been acknowledged by the reviewer.
+
+Formal review disposition: CORRECTIONS REQUIRED.
+
+BR-001, VA-001 and GC-00-01 formal acceptance remains pending independent
+verification and applicable maintainer governance confirmations.
+
+P00 closure, P01 authorization and production release remain unauthorized.

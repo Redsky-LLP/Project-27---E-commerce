@@ -10,8 +10,8 @@
 | Predecessor Git SHA | NONE — supplied archive had no Git history | artifact-verified |
 | Local baseline commit | `2314629ad697aa5bbd2bab8136f724797423978a` | developer-reported |
 | Instructions repository URL/SHA | UNAVAILABLE | unavailable |
-| Application remote URL | UNAVAILABLE | unavailable |
-| Final tested commit | Recorded in the phase-scoped artifact manifest | developer-reported |
+| Application remote URL | https://github.com/Redsky-LLP/Project-27---E-commerce.git | developer-verified |
+| Final tested commit | `14e174a8a731e456e355d2a8ec9430087cd51ab9` | developer-verified |
 
 The local baseline commit contains the byte-verified starter plus its original
 `SHA256SUMS`. Subsequent commits are inspectable relative to that root commit.
@@ -41,3 +41,41 @@ approved instructions Git SHA.
 
 Actual build IDs and tool versions belong in `VALIDATION_EVIDENCE.md` and the
 post-commit artifact manifest.
+
+## Final evidence reconciliation — 17 December 2026
+
+| Item | Value | Evidence classification |
+|---|---|---|
+| Application branch | main | developer-verified |
+| Final tested SHA | `14e174a8a731e456e355d2a8ec9430087cd51ab9` | developer-verified |
+| Local and remote SHA match | PASS | developer-verified |
+| Repomix expected file count | 27 | developer-verified |
+| Repomix packed file count | 27 | developer-verified |
+| Selected source coverage | 100% | developer-verified |
+| Repomix SHA-256 | `039b22ac74b76fb76fe83a15e3efa5e441f54dbe269dc2b5b563fe1e4977f5b1` | developer-verified |
+| Manifest hash comparison | PASS | developer-verified |
+| Remote GitHub Actions | Reported successful | developer-reported |
+| Independent reviewer verification | PENDING | outstanding |
+| Approved instructions repository URL and SHA | UNAVAILABLE | outstanding |
+
+### Existing final evidence
+
+- Exact tested source: https://github.com/Redsky-LLP/Project-27---E-commerce/commit/14e174a8a731e456e355d2a8ec9430087cd51ab9
+- GitHub Actions workflow: https://github.com/Redsky-LLP/Project-27---E-commerce/actions/runs/49850127664
+- PostgreSQL smoke test job: https://github.com/Redsky-LLP/Project-27---E-commerce/actions/runs/49850127664/job/153606814389
+- Local validation report: artifacts/p00/validation-14e174a8a731.md
+- Local execution logs: artifacts/p00/validation-14e174a8a731.log
+- Local Repomix snapshot: artifacts/p00/repomix-p00-14e174a8a731.json
+- Local coverage manifest: artifacts/p00/repomix-manifest-14e174a8a731.json
+
+The final tested revision and its existing evidence remain unchanged.
+
+Subsequent documentation-only reconciliation commits must be distinguished
+from the exact application revision previously tested. They must not be
+represented as independently tested revisions.
+
+Reviewer accessibility and independent source-first verification remain
+outstanding under P00-GAP-002.
+
+The supplied governance archive checksums are not substitutes for the
+approved instructions repository Git SHA.

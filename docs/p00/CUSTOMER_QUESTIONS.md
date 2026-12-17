@@ -14,6 +14,22 @@ policy or authorize live use.
 | CQ-P00-006 | Merchant/support owner | Notification, consent, retry, training and stabilization boundary? | P05–P07 | No outbound channel |
 | CQ-P00-007 | Merchant operations owner/Product Owner | Installation out of scope or merchant-managed manual instructions? | P05 | No installation promise |
 
-Formal Product Owner/reviewer names, approval link, instructions repository
-SHA and application remote are documentary provenance gaps in the technical
-gap register, not customer-policy questions.
+Formal Product Owner/reviewer names, approval reference, approved instructions
+repository URL and SHA, and independent verification of application source
+and evidence are documentary governance gaps in the technical gap register,
+not customer-policy questions.
+
+## Post-review customer validation queue — 17 December 2026
+
+NO_NEW_CUSTOMER_QUESTIONS.
+
+All seven existing customer questions remain unresolved and retain their
+original decision owners, affected gates and P00 dispositions.
+
+The P00 reviewer findings concern evidence accessibility, source provenance,
+attributable decision dispositions and the official completion format.
+
+These findings are tracked in GAP_REGISTER.csv and must not be treated as
+resolved customer-policy decisions.
+
+Formal P00 closure and P01 authorization remain pending.
