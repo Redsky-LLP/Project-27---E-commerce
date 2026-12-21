@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Merchant workspace</title>
+</head>
+<body>
+<main>
+    <h1>Merchant workspace</h1>
+    <p>{{ member.store.name }} — {{ member.get_role_display }}</p>
+    {% if may_manage_roles %}
+    <p><a href="{% url 'merchant-roles' %}">Manage staff permissions</a></p>
+    {% endif %}
+    {% if may_view_catalogue %}
+    <p><a href="{% url 'merchant-catalogue' %}">Catalogue</a></p>
+    {% endif %}
+    {% if may_view_stock %}<p><a href="{% url 'merchant-stock' %}">Stock</a></p>{% endif %}
+    <h2>Your permissions</h2>
+    <ul>
+        {% for grant in grants %}
+        <li>{{ grant.get_permission_display }}</li>
+        {% empty %}
+        <li>No explicit catalogue or stock permissions.</li>
+        {% endfor %}
+    </ul>
+    <form method="post" action="{% url 'merchant-logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sign out</button>
+    </form>
+</main>
+</body>
+</html>

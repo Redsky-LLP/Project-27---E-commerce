@@ -1,0 +1,12 @@
+gap_id,status,owner,disposition
+P00-GAP-001,OPEN,Maintainer,Approved instructions repository URL and SHA outstanding
+P00-GAP-002,PARTIALLY_VERIFIED,Reviewer,Application source and CI verified; independent acceptance of Repomix and attached validation artifacts remains open
+P00-GAP-003,OPEN,Product Owner,Retain unresolved decisions and resolve applicable dependencies before affected implementation
+P00-GAP-004,OPEN,Maintainer,Use official 98 completion format when supplied
+P00-GAP-005,SUPERSEDED,Maintainer,Consolidated into P00-GAP-004
+P00-GAP-006,DEFERRED_TO_P07,Platform lead,Retain portability qualification under P07
+P00-GAP-007,OPEN,Maintainer,Record attributable approval and reviewer evidence
+P01-GAP-001,OPEN,Technical owner/reviewer,Bind the clean final tested commit to full regression output direct diff fresh scoped Repomix hash inventory and accessible separate evidence repository; verify remote CI and reviewer access
+P01-GAP-002,OPEN,Technical owner/reviewer,Complete or confirm actual 390px and desktop evidence plus keyboard and negative states; the approved scripted browser runner was not identified and manual screenshots do not establish independent reproduction
+P01-GAP-003,OPEN,Product owner/reviewer,UI consistency and optional reference-led improvements: basic account and role screens and scoped paginated lists without search; classify at review without expanding P01 or changing contracts
+P01-GAP-004,OPEN,Technical owner/reviewer,Final direct HTTP smoke check of absent refund and customer export routes plus complete regression suite pending exact candidate execution

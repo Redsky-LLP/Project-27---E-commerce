@@ -1,0 +1,22 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Adjust stock{% endblock %}
+{% block content %}
+<h1>Adjust stock — {{ variant.sku }}</h1>
+<p><a href="{% url 'merchant-stock-history' variant.pk %}">Stock history</a></p>
+<section class="panel">
+    <p>{{ variant.product.title }} · {{ variant.label }}</p>
+    <p>Current on hand: <strong>{{ variant.on_hand }}</strong> · Stock revision: {{ variant.stock_revision }}</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if variant.product.state == 'archived' %}
+        <p>Archived product stock is read-only.</p>
+    {% elif error and form.expected_revision.value|stringformat:"s" != variant.stock_revision|stringformat:"s" %}
+        <p><a href="{% url 'merchant-stock-adjust' variant.pk %}">Reload current stock before adjusting</a></p>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Record adjustment</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

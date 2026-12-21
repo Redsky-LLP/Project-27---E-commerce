@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff permissions</title>
+</head>
+<body>
+<main>
+    <p><a href="{% url 'merchant-entry' %}">Merchant workspace</a></p>
+    <h1>Staff permissions</h1>
+    {% for row in rows %}
+    <section>
+        <h2>{{ row.member.user.username }}</h2>
+        <p>Revision {{ row.member.revision }}</p>
+        <ul>
+            {% for grant in row.member.grants.all %}
+            <li>{{ grant.get_permission_display }}</li>
+            {% empty %}
+            <li>No explicit permissions.</li>
+            {% endfor %}
+        </ul>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="target_id" value="{{ row.member.pk }}">
+            <input type="hidden" name="expected_revision" value="{{ row.member.revision }}">
+            <input type="hidden" name="operation_id" value="{{ row.operation_id }}">
+            <label for="permission-{{ row.member.pk }}">Permission</label>
+            <select id="permission-{{ row.member.pk }}" name="permission" required>
+                {% for value, label in permissions %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" name="action" value="grant">Grant</button>
+            <button type="submit" name="action" value="revoke">Revoke</button>
+        </form>
+    </section>
+    {% empty %}
+    <p>No active staff memberships.</p>
+    {% endfor %}
+    <h2>Recent permission changes</h2>
+    <table>
+        <thead><tr><th>Actor</th><th>Staff</th><th>Permission</th><th>Before</th><th>After</th><th>Revision</th><th>Time</th></tr></thead>
+        <tbody>
+            {% for event in history %}
+            <tr>
+                <td>{{ event.actor.user.username }}</td>
+                <td>{{ event.target.user.username }}</td>
+                <td>{{ event.get_permission_display }}</td>
+                <td>{{ event.enabled_before|yesno:"Granted,Not granted" }}</td>
+                <td>{{ event.enabled_after|yesno:"Granted,Not granted" }}</td>
+                <td>{{ event.result_revision }}</td>
+                <td>{{ event.recorded_at }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No permission changes recorded.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

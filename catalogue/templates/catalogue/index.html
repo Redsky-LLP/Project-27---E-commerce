@@ -1,0 +1,88 @@
+{% extends "catalogue/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<nav aria-label="Catalogue sections">
+    {% for key, label in sections %}
+    <a href="?section={{ key }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    {% if may_stock %}<a href="{% url 'merchant-stock' %}">Stock</a>{% endif %}
+    {% if may_import %}<a href="{% url 'merchant-import' %}">CSV import</a>{% endif %}
+</nav>
+<div class="panel">
+    {% if commands.create %}
+    <a class="button" href="{% url 'merchant-catalogue-create' commands.create %}">Add {{ title|lower }}</a>
+    {% endif %}
+    <p>{{ page.paginator.count }} records</p>
+    <div class="table-wrap" tabindex="0" aria-label="{{ title }} records">
+        <table>
+            <thead><tr><th scope="col">Name / identifier</th><th scope="col">Details</th><th scope="col">Revision</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+                {% for item in page %}
+                <tr>
+                    <td>
+                        {% if section == 'products' %}{{ item.title }} ({{ item.slug }})
+                        {% elif section == 'variants' %}{{ item.sku }}
+                        {% elif section == 'attributes' %}{{ item.label }} ({{ item.code }})
+                        {% elif section == 'media' %}{{ item.alt_text }}
+                            {% if item.status == 'ready' %}
+                                <a href="{% url 'merchant-catalogue-image' item.pk %}">View image</a>
+                            {% endif %}
+                        {% else %}{{ item.name }} ({{ item.slug }}){% endif %}
+                    </td>
+                    <td>
+                        {% if section == 'products' %}{{ item.get_state_display }} · {{ item.category|default:"No category" }}
+                            {% for image in item.ready_images %}
+                            <div><a href="{% url 'merchant-catalogue-image' image.pk %}">
+                                <img src="{% url 'merchant-catalogue-image' image.pk %}" alt="{{ image.alt_text }}" width="80" height="60" loading="lazy">
+                            </a></div>
+                            {% endfor %}
+                        {% elif section == 'variants' %}{{ item.product.title }} · {{ item.label }} ·
+                            {% if item.sellable and item.product.state == 'published' %}Catalogue eligible{% else %}Not eligible{% endif %}
+                            <div>Regular: {% if item.regular_price is not None %}INR {{ item.regular_price }}{% else %}Not set{% endif %}</div>
+                            {% if item.sale_price is not None %}<div>Proposed sale: INR {{ item.sale_price }} (inactive)</div>{% endif %}
+                        {% elif section == 'media' %}{{ item.product.title }} · {{ item.get_status_display }}
+                        {% elif section == 'categories' %}Parent: {{ item.parent|default:"Root" }}
+                        {% elif section == 'collections' %}Category: {{ item.category|default:"Independent" }}
+                        {% elif section == 'attributes' %}{{ item.get_kind_display }}{% endif %}
+                    </td>
+                    <td>{{ item.revision }}</td>
+                    <td>
+                        <div class="actions">
+                            {% if section == 'products' %}
+                                {% if item.state == 'draft' %}
+                                    {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
+                                    {% if commands.publish %}<a href="{% url 'merchant-catalogue-edit' commands.publish item.pk %}">Publish</a>{% endif %}
+                                    {% if not commands.edit and not commands.publish %}Read only{% endif %}
+                                {% elif item.state == 'published' %}
+                                    {% if commands.withdraw %}<a href="{% url 'merchant-catalogue-edit' commands.withdraw item.pk %}">Withdraw</a>{% endif %}
+                                    {% if commands.archive %}<a href="{% url 'merchant-catalogue-edit' commands.archive item.pk %}">Archive</a>{% endif %}
+                                    {% if not commands.withdraw and not commands.archive %}Read only{% endif %}
+                                {% else %}Read only{% endif %}
+                            {% elif section == 'variants' or section == 'media' %}
+                                {% if item.product.state == 'draft' %}
+                                    {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
+                                    {% if commands.price %}<a href="{% url 'merchant-catalogue-edit' commands.price item.pk %}">Set price</a>{% endif %}
+                                    {% if not commands.edit and not commands.price %}Read only{% endif %}
+                                {% else %}Read only{% endif %}
+                            {% else %}
+                                {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
+                                {% if commands.delete %}<a href="{% url 'merchant-catalogue-edit' commands.delete item.pk %}">Remove</a>{% endif %}
+                                {% if not commands.edit and not commands.delete %}Read only{% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No records yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Pagination">
+        {% if page.has_previous %}<a href="?section={{ section }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?section={{ section }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</div>
+{% endblock %}

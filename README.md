@@ -1,14 +1,28 @@
-# Fayis E-commerce · P00 baseline
+# Fayis E-commerce · P01 catalogue foundation
 
-This repository is the isolated BR-001 greenfield foundation. It provides a
-Django 5.2 modular monolith, PostgreSQL 17, Gunicorn, Docker Compose, a
-deterministic four-row synthetic seed, liveness/readiness endpoints and a CI
-smoke definition. It does not implement authentication, catalogue management,
-cart, checkout, payments, fulfilment or any other commercial feature.
+The accepted P00 technical foundation provides a Django 5.2 modular monolith,
+PostgreSQL 17, Gunicorn, Docker Compose, a four-row synthetic preview seed,
+liveness/readiness and CI smoke checks. P01 adds isolated synthetic merchant
+authentication, explicit staff permissions, catalogue and category management,
+pricing/publication/media, staged CSV imports and audited variant stock.
+
+This is a review candidate, not a production or commercial release.
+No public storefront journey, cart, reservation, checkout, payment, refund,
+customer export or fulfilment is implemented. Merchant accounts are synthetic
+and must be provisioned explicitly in an isolated environment; the P00 seed
+does not create them.
+
+- Accepted P00 technical SHA: `14e174a8a731e456e355d2a8ec9430087cd51ab9`.
+- P00 reconciliation SHA: `a909133671086698d20d29e403c7d5e911a2c22b`.
+- P00 provenance and historical evidence: [docs/p00](docs/p00/).
+- P01 entry, scope, results and outstanding obligations: [docs/p01](docs/p01/).
+- P01 review handoff: [P01 completion report](docs/p01/P01_COMPLETION_REPORT.md).
+- Governing instructions: supplied Sets 01-04 v1.0.2; authoritative repository,
+  approved SHA and attributable approval link remain open under inherited gaps.
 
 The original starter is preserved by the root baseline commit and
-`SHA256SUMS`. Current provenance and limitations are recorded under
-[`docs/p00`](docs/p00/).
+`SHA256SUMS`. The final immutable P01 source/evidence identity belongs in the
+separate post-commit review evidence manifest.
 
 ## Security boundaries
 
@@ -23,7 +37,7 @@ The original starter is preserved by the root baseline commit and
 - Secrets are generated locally into ignored `.env`; no real credentials or
   customer records belong in this repository.
 
-## Fresh local run
+## Preserved P00 preview and regression run
 
 PowerShell:
 
@@ -45,6 +59,9 @@ Invoke-WebRequest http://127.0.0.1:8000/health/ready/ -UseBasicParsing
 The expected second seed output reports `unchanged=4` and `total=4`. Use
 `docker compose down --volumes --remove-orphans` to destroy the isolated data.
 The environment generator refuses to overwrite an existing `.env`.
+Destroy only a verified disposable project, not data belonging to another
+Compose project. The separate P01 review driver provisions synthetic merchant
+fixtures; see the P01 validation evidence for its invocation and boundaries.
 
 ## Evidence boundary
 

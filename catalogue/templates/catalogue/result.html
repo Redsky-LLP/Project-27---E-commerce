@@ -1,0 +1,19 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Change recorded{% endblock %}
+{% block content %}
+<h1>Change recorded</h1>
+<div class="panel">
+    <p>{{ title }} — recorded at {{ event.recorded_at }}</p>
+    <p>Record {{ event.target_id }} · resulting revision {{ event.result_revision }}</p>
+    {% if event.reason %}<p>Reason: {{ event.reason }}</p>{% endif %}
+    {% if event.action == 'variant.price' %}
+    <p>Regular: INR {{ event.before.regular_price|default_if_none:"Not set" }} → INR {{ event.after.regular_price }}</p>
+    <p>Price revision: {{ event.after.price_revision }}</p>
+    {% endif %}
+    {% if event.action == 'product.publish' or event.action == 'product.withdraw' or event.action == 'product.archive' %}
+    <p>State: {{ event.before.state }} → {{ event.after.state }}</p>
+    {% endif %}
+    <p>This receipt represents the original committed outcome, including on retry. Return to the catalogue for current state.</p>
+    <a class="button" href="{% url 'merchant-catalogue' %}">Return to catalogue</a>
+</div>
+{% endblock %}

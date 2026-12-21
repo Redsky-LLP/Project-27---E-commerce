@@ -1,0 +1,8 @@
+product_slug,sku,label,attributes,regular_price,sale_price,stock_quantity
+synthetic-chair,CHAIR-IMPORT-01,Walnut,"{""finish"": ""Walnut""}",2400.00,,5
+synthetic-shirt,SHIRT-IMPORT-M,Medium,"{""size"": ""M""}",500.00,,10
+synthetic-shirt,DUP-IMPORT,Duplicate A,{},300.00,,0
+synthetic-shirt, dup-import ,Duplicate B,{},300.00,,0
+synthetic-chair,BAD-STOCK,Invalid stock,{},2400.00,,-2
+synthetic-chair,BAD-PRICE,Invalid price,{},-5.00,,0
+synthetic-chair,SHORT

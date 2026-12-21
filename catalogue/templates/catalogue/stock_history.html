@@ -1,0 +1,36 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Stock history{% endblock %}
+{% block content %}
+<h1>{{ variant.sku }} — Stock history</h1>
+<p><a href="{% url 'merchant-stock' %}">All stock</a></p>
+<section class="panel">
+    <h2>{{ variant.product.title }} · {{ variant.label }}</h2>
+    <p>On hand: <strong>{{ variant.on_hand }}</strong> · Reserved: 0 · Available: {{ variant.on_hand }} · Revision: {{ variant.stock_revision }}</p>
+    {% if may_adjust %}<a class="button" href="{% url 'merchant-stock-adjust' variant.pk %}">Adjust stock</a>{% endif %}
+</section>
+<section class="panel">
+    <h2>Committed adjustments</h2>
+    <div class="table-wrap" tabindex="0" aria-label="Stock audit history">
+        <table>
+            <thead><tr><th scope="col">Operation / time</th><th scope="col">Actor / source</th><th scope="col">Reason</th><th scope="col">Change</th><th scope="col">Before → after</th><th scope="col">Revision</th></tr></thead>
+            <tbody>
+            {% for event in page %}
+                <tr>
+                    <td>{{ event.operation_id }}<div>{{ event.recorded_at|date:"Y-m-d H:i:s T" }}</div></td>
+                    <td>{{ event.actor.user.get_username }}<div>{{ event.get_kind_display }}</div></td>
+                    <td>{{ event.reason }}</td>
+                    <td>{{ event.delta }}</td>
+                    <td>{{ event.quantity_before }} → {{ event.quantity_after }}</td>
+                    <td>{{ event.result_revision }}</td>
+                </tr>
+            {% empty %}<tr><td colspan="6">No adjustments recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="History pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<h1>Stock</h1>
+<p>On-hand and available quantities are equal in P01. Reservations are not enabled.</p>
+<section class="panel">
+    <p>{{ page.paginator.count }} variants</p>
+    <div class="table-wrap" tabindex="0" aria-label="Variant stock balances">
+        <table>
+            <thead><tr><th scope="col">SKU / Variant</th><th scope="col">On hand</th><th scope="col">Reserved</th><th scope="col">Available</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+                {% for variant in page %}
+                <tr>
+                    <td><strong>{{ variant.sku }}</strong><div>{{ variant.product.title }} · {{ variant.label }}</div></td>
+                    <td>{{ variant.on_hand }}</td><td>0</td><td>{{ variant.on_hand }}</td>
+                    <td><div class="actions">
+                        <a href="{% url 'merchant-stock-history' variant.pk %}">History</a>
+                        {% if may_adjust and variant.product.state != 'archived' %}
+                        <a href="{% url 'merchant-stock-adjust' variant.pk %}">Adjust</a>
+                        {% endif %}
+                    </div></td>
+                </tr>
+                {% empty %}<tr><td colspan="5">No variants available.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Stock pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

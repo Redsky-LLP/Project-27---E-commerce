@@ -1,0 +1,7 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Import conflict{% endblock %}
+{% block content %}
+<h1>Import conflict</h1>
+<p class="error" role="alert">{{ error }}</p>
+<p><a href="{% url 'merchant-import-detail' batch.pk %}">Review staged batch</a></p>
+{% endblock %}

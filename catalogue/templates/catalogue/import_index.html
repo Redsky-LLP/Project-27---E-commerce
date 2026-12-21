@@ -1,0 +1,33 @@
+{% extends "catalogue/base.html" %}
+{% block title %}CSV import{% endblock %}
+{% block content %}
+<h1>CSV import</h1>
+<section class="panel">
+    <h2>Preview synthetic variants</h2>
+    <p>Use UTF-8 CSV with one physical record per line. The fixed header is:</p>
+    <p style="overflow-wrap:anywhere"><code>{{ header }}</code></p>
+    <p>Existing draft product slugs only. Duplicate SKUs are rejected. Maximum 500 data rows and 256 KiB. Preview never changes catalogue or stock.</p>
+    <p>Use synthetic data only. Prices are optional; positive opening quantities require explicit stock view and adjustment grants at commit.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Preview CSV</button>
+    </form>
+</section>
+<section class="panel">
+    <h2>Your import batches</h2>
+    <ul>
+        {% for batch in history %}
+        <li><a href="{% url 'merchant-import-detail' batch.pk %}">{{ batch.created_at }} — {{ batch.get_state_display }}</a></li>
+        {% empty %}
+        <li>No staged imports.</li>
+        {% endfor %}
+    </ul>
+    <nav aria-label="Import history pages">
+        {% if history.has_previous %}<a href="?page={{ history.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ history.number }} of {{ history.paginator.num_pages }}</span>
+        {% if history.has_next %}<a href="?page={{ history.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

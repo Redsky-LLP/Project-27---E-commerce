@@ -1,0 +1,57 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Import results{% endblock %}
+{% block content %}
+<h1>Import results</h1>
+<p><a href="{% url 'merchant-import' %}">New CSV preview</a></p>
+<section class="panel">
+    <h2>{{ batch.get_state_display }}</h2>
+    <p>Mapping: {{ batch.mapping_version }} · Revision {{ batch.revision }}</p>
+    <p>Total rows: {{ summary.total }} · Eligible at preview: {{ summary.eligible }} · Ready: {{ summary.ready }}</p>
+    <p>Rejected: {{ summary.rejected }} · Commit conflicts: {{ summary.conflict }} · Committed: {{ summary.committed }}</p>
+    <p>Eligible staged opening quantity: {{ summary.staged_quantity }} · Committed opening quantity: {{ summary.committed_quantity }}</p>
+    <p><a href="{% url 'merchant-import-rows' batch.pk %}">Download row evidence CSV</a></p>
+    {% if may_commit %}
+    <form method="post" action="{% url 'merchant-import-commit' batch.pk %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Commit eligible rows</button>
+    </form>
+    {% elif batch.state == 'validated' %}
+    <p>Your current grants do not permit committing these rows.</p>
+    {% endif %}
+</section>
+<section class="panel">
+    <h2>Row evidence</h2>
+    <div class="table-wrap" tabindex="0" aria-label="CSV row outcomes">
+        <table>
+            <thead><tr><th scope="col">Line</th><th scope="col">SKU</th><th scope="col">Draft product / variant</th><th scope="col">Proposed prices (INR)</th><th scope="col">Status</th><th scope="col">Requested quantity</th><th scope="col">Committed quantity</th><th scope="col">Issues</th></tr></thead>
+            <tbody>
+            {% for row in page %}
+            <tr>
+                <td>{{ row.row_number }}</td>
+                <td>{{ row.sku|default:"—" }}</td>
+                <td>{% if row.preview_eligible %}{{ row.payload.product_slug }} · {{ row.payload.label }}
+                    {% if row.payload.attributes %}
+                    <ul>{% for code, value in row.payload.attributes.items %}<li>{{ code }}: {{ value }}</li>{% endfor %}</ul>
+                    {% endif %}
+                    {% else %}—{% endif %}</td>
+                <td>{% if row.preview_eligible %}
+                    Regular: {{ row.payload.regular_price|default:"Not set" }}
+                    {% if row.payload.sale_price %}<div>Proposed sale: {{ row.payload.sale_price }}</div>{% endif %}
+                    {% else %}—{% endif %}</td>
+                <td>{{ row.get_state_display }}</td>
+                <td>{{ row.requested_quantity|default_if_none:"—" }}</td>
+                <td>{{ row.committed_quantity }}</td>
+                <td>{% if row.errors %}<ul>{% for error in row.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Row evidence pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

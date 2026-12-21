@@ -15,6 +15,8 @@ RUN python -m pip install --no-cache-dir --disable-pip-version-check -r requirem
 COPY --chown=app:app manage.py .
 COPY --chown=app:app config config
 COPY --chown=app:app preview preview
+COPY --chown=app:app accounts accounts
+COPY --chown=app:app catalogue catalogue
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=6 \

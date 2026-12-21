@@ -1,0 +1,7 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Catalogue conflict{% endblock %}
+{% block content %}
+<h1>Catalogue conflict</h1>
+<p class="error" role="alert">{{ error }}</p>
+<p><a href="{% url 'merchant-catalogue' %}">Reload catalogue</a></p>
+{% endblock %}
