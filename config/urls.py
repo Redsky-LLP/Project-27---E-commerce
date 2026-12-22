@@ -2,6 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
 
 from accounts.views import merchant_entry, merchant_roles
+from catalogue.public_views import sitemap
 from preview import views
 
 urlpatterns = [
@@ -15,4 +16,6 @@ urlpatterns = [
     path("merchant/", merchant_entry, name="merchant-entry"),
     path("merchant/roles/", merchant_roles, name="merchant-roles"),
     path("merchant/catalogue/", include("catalogue.urls")),
+    path("shop/", include("catalogue.public_urls")),
+    path("sitemap.xml", sitemap, name="storefront-sitemap"),
 ]

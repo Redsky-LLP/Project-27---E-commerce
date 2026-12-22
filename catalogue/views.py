@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from accounts.models import MerchantPermission
+from accounts.models import MerchantPermission, MerchantRole
 from accounts.services import require_grant
 
 from .media import synthetic_image_path
@@ -54,6 +54,7 @@ def index(request):
         action.rsplit(".", 1)[1]: action
         for action, spec in COMMANDS.items()
         if action.startswith(suffix + ".") and spec.permission in grants
+        and (not action.endswith(".slug") or member.role == MerchantRole.OWNER)
     }
     return render(request, "catalogue/index.html", {
         "sections": [(key, value[0]) for key, value in SECTIONS.items()],

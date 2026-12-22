@@ -11,6 +11,8 @@ class Category(models.Model):
     parent = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="children",
     )
+    seo_title = models.CharField(max_length=160, blank=True, default="")
+    seo_description = models.CharField(max_length=160, blank=True, default="")
     revision = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -76,6 +78,8 @@ class Product(models.Model):
     collections = models.ManyToManyField(Collection, blank=True, related_name="products")
     attributes = models.JSONField(default=dict, blank=True)
     state = models.CharField(max_length=12, choices=ProductState.choices, default=ProductState.DRAFT)
+    seo_title = models.CharField(max_length=160, blank=True, default="")
+    seo_description = models.CharField(max_length=160, blank=True, default="")
     revision = models.PositiveIntegerField(default=1)
 
     class Meta:
@@ -88,6 +92,27 @@ class Product(models.Model):
         return self.title
 
 
+class PublicSlugAlias(models.Model):
+    """Former, reviewed synthetic public slug; a stable FK, never a target URL."""
+    store = models.ForeignKey("accounts.MerchantStore", on_delete=models.PROTECT)
+    namespace = models.CharField(max_length=8, choices=[("product", "Product"), ("category", "Category")])
+    slug = models.SlugField(max_length=100)
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.PROTECT,
+                                related_name="public_aliases")
+    category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.PROTECT,
+                                 related_name="public_aliases")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["store", "namespace", "slug"], name="public_alias_unique_slug"),
+            models.CheckConstraint(
+                condition=Q(namespace="product", product__isnull=False, category__isnull=True)
+                | Q(namespace="category", category__isnull=False, product__isnull=True),
+                name="public_alias_valid_target",
+            ),
+        ]
+
+
 class Variant(models.Model):
     store = models.ForeignKey("accounts.MerchantStore", on_delete=models.PROTECT)
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="variants")
@@ -95,10 +120,12 @@ class Variant(models.Model):
     label = models.CharField(max_length=120)
     attributes = models.JSONField(default=dict, blank=True)
     sellable = models.BooleanField(default=False)
-    # Fixed-point INR inputs only. Sale activation, tax and checkout remain later-phase policy.
+    # Fixed-point INR inputs; a proposed sale needs an explicit P02 time window.
     currency = models.CharField(max_length=3, default="INR")
     regular_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     sale_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    sale_starts_at = models.DateTimeField(null=True, blank=True)
+    sale_ends_at = models.DateTimeField(null=True, blank=True)
     price_revision = models.PositiveIntegerField(default=0)
     # P01 has no holds: on-hand is also available; all mutations use the ledger service.
     on_hand = models.PositiveIntegerField(default=0)
@@ -130,6 +157,15 @@ class Variant(models.Model):
                     regular_price__isnull=False, regular_price__gt=0, price_revision__gt=0,
                 ),
                 name="variant_sellable_priced",
+            ),
+            models.CheckConstraint(
+                condition=Q(sale_starts_at__isnull=True, sale_ends_at__isnull=True) | Q(
+                    sale_starts_at__isnull=False, sale_ends_at__isnull=False,
+                    sale_ends_at__gt=F("sale_starts_at"), sale_price__isnull=False,
+                    sale_price__gt=0, regular_price__isnull=False, regular_price__gt=0,
+                    sale_price__lt=F("regular_price"), price_revision__gt=0,
+                ),
+                name="variant_valid_sale_window",
             ),
         ]
 

@@ -1,0 +1,16 @@
+gap_id,status,owner,disposition
+P00-GAP-001,OPEN,Maintainer,Approved instructions repository URL and Git SHA outstanding
+P00-GAP-002,PARTIALLY_VERIFIED,Reviewer,P00 source and CI independently reviewed; attached Repomix and validation artifacts still require independent acceptance
+P00-GAP-003,OPEN,Product Owner,Retain unresolved decisions and resolve mandatory dependencies before affected use
+P00-GAP-004,OPEN,Maintainer,Official 98 completion format still outstanding; use supplied provisional template with limitations
+P00-GAP-005,SUPERSEDED,Maintainer,Consolidated into P00-GAP-004
+P00-GAP-006,DEFERRED_TO_P07,Platform lead,Portability qualification under P07
+P00-GAP-007,OPEN,Maintainer,Attributable approval and reviewer evidence remain outstanding
+P01-GAP-001,PARTIALLY_VERIFIED,Technical owner/reviewer,P01 source and 78-test CI independently verified; original evidence ZIP inaccessible to independent mechanism; actual Repomix and manifest inspection by reviewer remains open; use approved accessible location
+P01-GAP-002,OPEN,Technical owner/reviewer,19 developer screenshot files prepared; actual browser artifacts not independently inspected; approved browser runner still outstanding
+P01-GAP-003,OPEN,Product owner/reviewer,Carry UI consistency and optional search/filter polish forward for consolidated UI/UX review without scope expansion
+P01-GAP-004,CLOSED,Reviewer,Reviewer authorized closure based on independently verified exact P01 CI including all 78 passing tests and direct refund/export negative paths
+P01-GAP-005,OPEN_NON_BLOCKING,Technical owner,Record GitHub Actions checkout runtime deprecation warning as maintenance; no new P01 corrective cycle; change pinned runtime only under separately validated maintenance
+P02-GAP-001,OPEN,Technical owner/reviewer,22/22 planned PNG filenames and sizes reported; actual visual and sensitive-data inspection pending; confirm approved scripted browser runner before independent browser qualification
+P02-GAP-002,OPEN,Technical owner/reviewer,Independent evidence accessibility standard; developer requested no new repository; agree an approved accessible location and verify access before acceptance; preserve unresolved P01 attachment access
+P02-GAP-003,OPEN_NON_BLOCKING,Technical owner,Original populated upgrade driver failed final log fingerprint extraction although migration and both rowsets matched; supplemental in-memory normalization and recomputation PASS; harden log encoding before reuse

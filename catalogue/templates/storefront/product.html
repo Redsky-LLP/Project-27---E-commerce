@@ -1,0 +1,63 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+{% include 'storefront/crumbs.html' %}
+<div class="detail">
+  <section class="gallery" aria-label="Product images">
+    {% for image in images %}<div class="image-box"><img src="{% url 'storefront:product-image' product.slug image.storage_key %}" alt="{{ image.alt_text }}"></div>{% empty %}<div class="image-box"><span>Image unavailable</span></div>{% endfor %}
+  </section>
+  <section>
+    <h1>{{ product.title }}</h1>
+    <p>{{ product.description|linebreaksbr }}</p>
+    <section class="section" aria-labelledby="variants-title">
+      <h2 id="variants-title">Choose your variant</h2>
+      {% if selection_error %}<p class="selection-error" role="alert">{{ selection_error }}</p>{% endif %}
+      {% if variants %}
+      {% if selected %}
+      <div class="selection-panel" id="selected-variant" aria-labelledby="selection-title">
+        <h3 id="selection-title">{{ selected.label }}</h3>
+        <dl class="specs"><dt>SKU</dt><dd>{{ selected.sku }}</dd></dl>
+        {% include "storefront/price.html" with variant=selected only %}
+        {% if selected.on_hand > 0 %}
+        <p class="availability">In stock · {{ selected.on_hand }} available</p>
+        <form method="post" action="{% url 'storefront:add-cart-intent' product.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="sku" value="{{ selected.sku }}">
+          <p class="selection-hint">Saves a one-unit selection for this preview; no stock is reserved.</p>
+          <button type="submit" class="button">Add to cart</button>
+        </form>
+        {% else %}
+        <p class="availability sold-out">Out of stock</p><p class="selection-hint">Choose an in-stock variant to add a selection.</p>
+        {% endif %}
+        {% if variant_specs %}
+        <h3>Variant specifications</h3>
+        <dl class="specs">{% for label, value in variant_specs %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="selection-hint">Select a variant to see its exact price, stock and specifications.</p>
+      {% endif %}
+      <nav aria-label="Product variants">
+        {% if variants|length > 8 %}<details{% if not selected %} open{% endif %}><summary>View all {{ variants|length }} variants</summary>{% endif %}
+        <ul class="variant-options">
+          {% for variant in variants %}
+          <li><a href="{% url 'storefront:product' product.slug %}?sku={{ variant.sku|urlencode }}"{% if selected.sku == variant.sku %} aria-current="true"{% endif %}>
+            <span><strong>{{ variant.label }}</strong><span class="variant-sku">{{ variant.sku }}</span></span>
+            <span class="variant-amount">₹{{ variant.effective_price|floatformat:2 }}{% if variant.sale_is_active %}<span class="sale-note">Sale</span>{% endif %}<span class="availability{% if not variant.on_hand %} sold-out{% endif %}">{% if variant.on_hand > 0 %}In stock{% else %}Out of stock{% endif %}</span></span>
+          </a></li>
+          {% endfor %}
+        </ul>
+        {% if variants|length > 8 %}</details>{% endif %}
+      </nav>
+      {% else %}<p>No available variants to display.</p>{% endif %}
+    </section>
+    <section class="section" aria-labelledby="specifications-title">
+      <h2 id="specifications-title">Product specifications</h2>
+      {% if product_specs %}<dl class="specs">{% for label, value in product_specs %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% else %}<p>Specifications not provided.</p>{% endif %}
+    </section>
+    <section class="section" aria-labelledby="warranty-title">
+      <h2 id="warranty-title">Warranty</h2>
+      {% if warranties %}<dl class="specs">{% for scope, statement in warranties %}<dt>{{ scope }}</dt><dd>{{ statement }}</dd>{% endfor %}</dl>{% else %}<p>Warranty information not provided.</p>{% endif %}
+    </section>
+  </section>
+</div>
+{% endblock %}

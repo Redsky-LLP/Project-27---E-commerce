@@ -1,0 +1,22 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+<div class="intent-page">
+  <h1>{{ page_title }}</h1>
+  {% if selected %}
+  <p role="status">Your selected SKU has been saved for this preview.</p>
+  <section class="selection-panel" aria-label="Saved selection">
+    <h2><a href="{% url 'storefront:product' selected.product.slug %}?sku={{ selected.sku|urlencode }}">{{ selected.product.title }}</a></h2>
+    <p>{{ selected.label }}</p>
+    <dl class="specs"><dt>SKU</dt><dd>{{ selected.sku }}</dd><dt>Intended quantity</dt><dd>1</dd></dl>
+    {% include "storefront/price.html" with variant=selected prefix="Current unit price" only %}
+    <p class="availability">In stock · {{ selected.on_hand }} available</p>
+  </section>
+  <p class="selection-hint">This is a selection only. Price and availability may change. No reservation, quote, checkout or payment has been created.</p>
+  {% elif stale %}
+  <p class="selection-error" role="status">Your saved selection is no longer available. Choose another variant.</p>
+  {% else %}
+  <p class="empty">No variant has been selected yet.</p>
+  {% endif %}
+  <a class="button" href="{% url 'storefront:products' %}">Continue browsing</a>
+</div>
+{% endblock %}

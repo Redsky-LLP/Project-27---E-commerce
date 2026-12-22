@@ -1,0 +1,7 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+{% include 'storefront/crumbs.html' %}
+<h1>{{ page_title }}</h1>
+{% include 'storefront/links.html' with links=page kind=directory_kind only %}
+{% include 'storefront/pager.html' with page=page parameter='page' label='Directory pages' only %}
+{% endblock %}

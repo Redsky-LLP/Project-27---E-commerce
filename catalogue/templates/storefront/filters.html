@@ -1,0 +1,16 @@
+<form class="filters" method="get" role="search" aria-label="Search and filter products">
+  <div class="filter-grid">
+    {% for field in filter_form %}
+    <div class="filter-field{% if field.name == 'q' %} query{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {{ field.errors }}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="filter-help">Price filters use the displayed starting price. In stock means at least one sellable variant is available.</p>
+  <div class="filter-actions">
+    <button class="button" type="submit">Apply filters</button>
+    <a href="{{ clear_url }}">Clear filters</a>
+  </div>
+</form>

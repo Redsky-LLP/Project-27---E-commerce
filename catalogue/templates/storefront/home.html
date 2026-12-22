@@ -1,0 +1,23 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+<section class="hero">
+  <div><h1>Explore the collection</h1><a class="button" href="{% url 'storefront:products' %}">Browse all products</a>
+    <form class="home-search" role="search" aria-label="Search catalogue" method="get" action="{% url 'storefront:products' %}">
+      <label for="home-query">Search products</label>
+      <div class="filter-actions"><input id="home-query" name="q" type="search" maxlength="100" placeholder="Product or SKU"><button class="button" type="submit">Search</button></div>
+    </form>
+  </div>
+</section>
+<section class="section" aria-labelledby="categories-title">
+  <div class="section-heading"><h2 id="categories-title">Shop by category</h2><a href="{% url 'storefront:categories' %}">All categories</a></div>
+  {% include 'storefront/links.html' with links=categories kind='category' only %}
+</section>
+<section class="section" aria-labelledby="collections-title">
+  <div class="section-heading"><h2 id="collections-title">Collections</h2><a href="{% url 'storefront:collections' %}">All collections</a></div>
+  {% include 'storefront/links.html' with links=collections kind='collection' only %}
+</section>
+<section class="section" aria-labelledby="products-title">
+  <div class="section-heading"><h2 id="products-title">Products</h2><a href="{% url 'storefront:products' %}">View all products</a></div>
+  {% include 'storefront/cards.html' with products=products only %}
+</section>
+{% endblock %}

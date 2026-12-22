@@ -13,6 +13,10 @@
     {% if event.action == 'product.publish' or event.action == 'product.withdraw' or event.action == 'product.archive' %}
     <p>State: {{ event.before.state }} → {{ event.after.state }}</p>
     {% endif %}
+    {% if event.action == 'category.slug' or event.action == 'product.slug' %}
+    <p>Identifier: {{ event.before.slug }} → {{ event.after.slug }}</p>
+    <p>The former URL redirects only while the target is public.</p>
+    {% endif %}
     <p>This receipt represents the original committed outcome, including on retry. Return to the catalogue for current state.</p>
     <a class="button" href="{% url 'merchant-catalogue' %}">Return to catalogue</a>
 </div>

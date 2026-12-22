@@ -40,7 +40,12 @@
                         {% elif section == 'variants' %}{{ item.product.title }} · {{ item.label }} ·
                             {% if item.sellable and item.product.state == 'published' %}Catalogue eligible{% else %}Not eligible{% endif %}
                             <div>Regular: {% if item.regular_price is not None %}INR {{ item.regular_price }}{% else %}Not set{% endif %}</div>
-                            {% if item.sale_price is not None %}<div>Proposed sale: INR {{ item.sale_price }} (inactive)</div>{% endif %}
+                            {% if item.sale_price is not None %}
+                            {% if item.sale_starts_at and item.sale_ends_at %}
+                            <div>Configured sale: INR {{ item.sale_price }}</div>
+                            <div>IST: {{ item.sale_starts_at|date:"Y-m-d H:i:s" }} to {{ item.sale_ends_at|date:"Y-m-d H:i:s" }} (end exclusive; public variants only)</div>
+                            {% else %}<div>Proposed sale: INR {{ item.sale_price }} (inactive)</div>{% endif %}
+                            {% endif %}
                         {% elif section == 'media' %}{{ item.product.title }} · {{ item.get_status_display }}
                         {% elif section == 'categories' %}Parent: {{ item.parent|default:"Root" }}
                         {% elif section == 'collections' %}Category: {{ item.category|default:"Independent" }}
@@ -53,21 +58,26 @@
                                 {% if item.state == 'draft' %}
                                     {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
                                     {% if commands.publish %}<a href="{% url 'merchant-catalogue-edit' commands.publish item.pk %}">Publish</a>{% endif %}
+                                    {% if commands.metadata %}<a href="{% url 'merchant-catalogue-edit' commands.metadata item.pk %}">Page metadata</a>{% endif %}
                                     {% if not commands.edit and not commands.publish %}Read only{% endif %}
                                 {% elif item.state == 'published' %}
                                     {% if commands.withdraw %}<a href="{% url 'merchant-catalogue-edit' commands.withdraw item.pk %}">Withdraw</a>{% endif %}
                                     {% if commands.archive %}<a href="{% url 'merchant-catalogue-edit' commands.archive item.pk %}">Archive</a>{% endif %}
+                                    {% if commands.slug %}<a href="{% url 'merchant-catalogue-edit' commands.slug item.pk %}">Change synthetic URL</a>{% endif %}
                                     {% if not commands.withdraw and not commands.archive %}Read only{% endif %}
                                 {% else %}Read only{% endif %}
                             {% elif section == 'variants' or section == 'media' %}
                                 {% if item.product.state == 'draft' %}
                                     {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
                                     {% if commands.price %}<a href="{% url 'merchant-catalogue-edit' commands.price item.pk %}">Set price</a>{% endif %}
+                                    {% if commands.sale_schedule and item.sale_price is not None %}<a href="{% url 'merchant-catalogue-edit' commands.sale_schedule item.pk %}">Schedule sale</a>{% endif %}
                                     {% if not commands.edit and not commands.price %}Read only{% endif %}
                                 {% else %}Read only{% endif %}
                             {% else %}
                                 {% if commands.edit %}<a href="{% url 'merchant-catalogue-edit' commands.edit item.pk %}">Edit</a>{% endif %}
                                 {% if commands.delete %}<a href="{% url 'merchant-catalogue-edit' commands.delete item.pk %}">Remove</a>{% endif %}
+                                {% if commands.metadata %}<a href="{% url 'merchant-catalogue-edit' commands.metadata item.pk %}">Page metadata</a>{% endif %}
+                                {% if commands.slug %}<a href="{% url 'merchant-catalogue-edit' commands.slug item.pk %}">Change synthetic URL</a>{% endif %}
                                 {% if not commands.edit and not commands.delete %}Read only{% endif %}
                             {% endif %}
                         </div>

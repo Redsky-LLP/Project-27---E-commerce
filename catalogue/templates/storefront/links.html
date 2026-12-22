@@ -1,0 +1,5 @@
+<ul class="link-grid">
+  {% for item in links %}
+  <li><a href="{% if kind == 'category' %}{% url 'storefront:category' item.slug %}{% else %}{% url 'storefront:collection' item.slug %}{% endif %}">{{ item.name }} <span aria-hidden="true">›</span></a></li>
+  {% empty %}<li class="empty">Nothing to browse here yet.</li>{% endfor %}
+</ul>

@@ -1,0 +1,8 @@
+<nav aria-label="Breadcrumb"><ol class="crumbs">
+  <li><a href="{% url 'storefront:home' %}">Home</a></li>
+  {% if category_path %}<li><a href="{% url 'storefront:categories' %}">Categories</a></li>
+    {% for item in category_path %}{% if forloop.last and not product %}<li aria-current="page">{{ item.name }}</li>{% else %}<li><a href="{% url 'storefront:category' item.slug %}">{{ item.name }}</a></li>{% endif %}{% endfor %}
+  {% elif collection %}<li><a href="{% url 'storefront:collections' %}">Collections</a></li><li aria-current="page">{{ collection.name }}</li>
+  {% elif not product %}<li aria-current="page">{{ page_title }}</li>{% endif %}
+  {% if product %}<li aria-current="page">{{ product.title }}</li>{% endif %}
+</ol></nav>

@@ -10,14 +10,14 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models.deletion import ProtectedError
 
-from accounts.models import MerchantPermission, MerchantStore
+from accounts.models import MerchantPermission, MerchantRole, MerchantStore
 from accounts.services import require_grant
 
 from . import forms
 from .media import synthetic_image_path
 from .models import (
     AttributeDefinition, AttributeKind, CatalogueChange, Category, Collection,
-    MediaStatus, Product, ProductMedia, ProductState, Variant,
+    MediaStatus, Product, ProductMedia, ProductState, PublicSlugAlias, Variant,
 )
 
 MAX_CATEGORY_DEPTH = 32
@@ -51,15 +51,20 @@ PUBLISH = MerchantPermission.CATALOGUE_PUBLISH
 COMMANDS = {
     "category.create": Command(Category, forms.CategoryCreateForm, CATEGORY, "Create category"),
     "category.edit": Command(Category, forms.CategoryEditForm, CATEGORY, "Edit or move category"),
+    "category.metadata": Command(Category, forms.MetadataForm, CATEGORY, "Edit category page metadata"),
+    "category.slug": Command(Category, forms.PublicSlugForm, CATEGORY, "Change synthetic public category URL"),
     "category.delete": Command(Category, forms.CategoryDeleteForm, CATEGORY, "Remove category"),
     "collection.create": Command(Collection, forms.CollectionCreateForm, EDIT, "Create collection"),
     "collection.edit": Command(Collection, forms.CollectionEditForm, EDIT, "Edit collection"),
     "attribute.create": Command(AttributeDefinition, forms.AttributeCreateForm, EDIT, "Create attribute"),
     "product.create": Command(Product, forms.ProductCreateForm, EDIT, "Create draft product"),
     "product.edit": Command(Product, forms.ProductEditForm, EDIT, "Edit draft product"),
+    "product.metadata": Command(Product, forms.MetadataForm, EDIT, "Edit draft product page metadata"),
+    "product.slug": Command(Product, forms.PublicSlugForm, PUBLISH, "Change synthetic public product URL"),
     "variant.create": Command(Variant, forms.VariantCreateForm, EDIT, "Create draft variant"),
     "variant.edit": Command(Variant, forms.VariantEditForm, EDIT, "Edit draft variant"),
     "variant.price": Command(Variant, forms.VariantPriceForm, PRICE, "Set variant price"),
+    "variant.sale_schedule": Command(Variant, forms.VariantSaleScheduleForm, PRICE, "Schedule or disable proposed sale"),
     "product.publish": Command(Product, forms.PublicationForm, PUBLISH, "Publish product"),
     "product.withdraw": Command(Product, forms.PublicationForm, PUBLISH, "Return product to draft"),
     "product.archive": Command(Product, forms.PublicationForm, PUBLISH, "Archive product"),
@@ -73,6 +78,9 @@ def authorize_command(user, action, *, lock=False):
         raise PermissionDenied
     member = require_grant(user, MerchantPermission.CATALOGUE_VIEW, lock=lock)
     require_grant(user, COMMANDS[action].permission, lock=lock)
+    # D03 synthetic-only: no staff slug-change permission is inferred.
+    if action.endswith(".slug") and member.role != MerchantRole.OWNER:
+        raise PermissionDenied
     return member
 
 
@@ -97,6 +105,8 @@ def _variant_state(variant):
         "sellable": variant.sellable, "currency": variant.currency,
         "regular_price": _money(variant.regular_price),
         "sale_price": _money(variant.sale_price), "price_revision": variant.price_revision,
+        "sale_starts_at": variant.sale_starts_at.isoformat() if variant.sale_starts_at is not None else None,
+        "sale_ends_at": variant.sale_ends_at.isoformat() if variant.sale_ends_at is not None else None,
     }
 
 
@@ -110,7 +120,8 @@ def _media_state(asset):
 def _snapshot(obj):
     common = {"id": obj.pk, "revision": obj.revision}
     if isinstance(obj, Category):
-        return {**common, "name": obj.name, "slug": obj.slug, "parent": obj.parent_id}
+        return {**common, "name": obj.name, "slug": obj.slug, "parent": obj.parent_id,
+                "seo_title": obj.seo_title, "seo_description": obj.seo_description}
     if isinstance(obj, Collection):
         return {**common, "name": obj.name, "slug": obj.slug, "category": obj.category_id}
     if isinstance(obj, AttributeDefinition):
@@ -118,6 +129,7 @@ def _snapshot(obj):
     if isinstance(obj, Product):
         return {
             **common, "title": obj.title, "slug": obj.slug, "description": obj.description,
+            "seo_title": obj.seo_title, "seo_description": obj.seo_description,
             "category": obj.category_id, "collections": sorted(obj.collections.values_list("pk", flat=True)),
             "attributes": obj.attributes, "state": obj.state,
             "variants": [_variant_state(v) for v in obj.variants.order_by("pk")],
@@ -139,6 +151,10 @@ def command_form(store_id, action, target_id, data=None):
     if target_id is not None:
         obj = _target(store_id, command, target_id)
         initial.update(_snapshot(obj))
+        if action == "variant.sale_schedule":
+            # DatetimeField prepares aware initial values in the configured
+            # local zone; audit snapshots remain ISO timestamps.
+            initial.update(sale_starts_at=obj.sale_starts_at, sale_ends_at=obj.sale_ends_at)
         initial["expected_revision"] = obj.revision
     return command.form(data, store_id=store_id, initial=initial)
 
@@ -222,6 +238,10 @@ def _check_unique(model, store_id, obj, **values):
     if model.objects.filter(store_id=store_id, **values).exclude(pk=obj.pk).exists():
         field = next(iter(values))
         raise CatalogueInvalid("SKU already exists." if field == "sku" else f"This {field} is already in use.")
+    if model in (Product, Category) and "slug" in values:
+        namespace = "product" if model is Product else "category"
+        if PublicSlugAlias.objects.filter(store_id=store_id, namespace=namespace, slug=values["slug"]).exists():
+            raise CatalogueInvalid("This slug is already in use.")
 
 
 def _bump_revision(obj):
@@ -286,6 +306,37 @@ def _change_publication(store_id, product, action, data):
     return product
 
 
+def _change_public_slug(store_id, target, data):
+    # Same store lock and revision/replay envelope as every catalogue command.
+    # Only a currently public record can establish a former public URL.
+    from .public_browse import PublicCategoryTree
+    from .public_reads import SYNTHETIC_STORE_ID, public_products
+
+    if not data["confirm"]:
+        raise CatalogueInvalid("Explicit synthetic URL-change confirmation is required.")
+    if store_id != SYNTHETIC_STORE_ID:
+        raise CatalogueInvalid("The requested catalogue record is unavailable.")
+    if isinstance(target, Product):
+        namespace, model = "product", Product
+        visible = public_products().filter(pk=target.pk).exists()
+    else:
+        namespace, model = "category", Category
+        visible = target.pk in PublicCategoryTree().nodes
+    if not visible:
+        raise CatalogueInvalid("Only currently public records can establish former public URLs.")
+    slug = data["slug"]
+    if slug == target.slug:
+        raise CatalogueInvalid("Enter a different URL identifier.")
+    _check_unique(model, store_id, target, slug=slug)
+    _bump_revision(target)
+    PublicSlugAlias.objects.create(
+        store_id=store_id, namespace=namespace, slug=target.slug, **{namespace: target},
+    )
+    target.slug = slug
+    target.save(update_fields=["slug", "revision"])
+    return target
+
+
 def _apply(store_id, action, target, data):
     command = COMMANDS[action]
     if action.endswith(".delete"):
@@ -294,11 +345,23 @@ def _apply(store_id, action, target, data):
         try:
             target.delete()
         except ProtectedError as error:
+            if PublicSlugAlias.objects.filter(store_id=store_id, category_id=target.pk).exists():
+                raise CatalogueConflict("Category cannot be removed while former public URLs reference it.") from error
             raise CatalogueConflict("Category cannot be removed while children, products or collections reference it.") from error
         return None
 
     if action in ("product.publish", "product.withdraw", "product.archive"):
         return _change_publication(store_id, target, action, data)
+
+    if action.endswith(".slug"):
+        return _change_public_slug(store_id, target, data)
+    if action.endswith(".metadata"):
+        if isinstance(target, Product):
+            _draft_product(target)
+        target.seo_title, target.seo_description = data["seo_title"], data["seo_description"]
+        _bump_revision(target)
+        target.save(update_fields=["seo_title", "seo_description", "revision"])
+        return target
 
     obj = target if target is not None else command.model(store_id=store_id)
     if isinstance(obj, Category):
@@ -323,10 +386,21 @@ def _apply(store_id, action, target, data):
         _draft_product(obj.product)
         if obj.sellable:
             raise CatalogueConflict("Withdraw the sellable variant before editing it.")
-        if action == "variant.price":
+        if action in ("variant.price", "variant.sale_schedule"):
             if obj.price_revision >= MAX_REVISION:
                 raise CatalogueConflict("Price revision limit reached.")
-            obj.regular_price, obj.sale_price = data["regular_price"], data["sale_price"]
+            if action == "variant.price":
+                obj.regular_price, obj.sale_price = data["regular_price"], data["sale_price"]
+                # Keep P01 price payload/fingerprint unchanged. A fresh price
+                # correction never silently carries an old sale authorization.
+                obj.sale_starts_at = obj.sale_ends_at = None
+            else:
+                start, end = data["sale_starts_at"], data["sale_ends_at"]
+                if obj.price_revision < 1 or obj.regular_price is None or obj.regular_price <= 0:
+                    raise CatalogueInvalid("Set a valid regular price before scheduling a sale.")
+                if start is not None and (obj.sale_price is None or not 0 < obj.sale_price < obj.regular_price):
+                    raise CatalogueInvalid("Set a valid lower proposed sale price before scheduling a sale.")
+                obj.sale_starts_at, obj.sale_ends_at = start, end
             obj.price_revision += 1
         else:
             if (obj.price_revision or obj.stock_revision) and data["sku"] != obj.sku:

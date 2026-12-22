@@ -1,0 +1,16 @@
+<ul class="product-grid">
+{% for item in products %}
+  <li class="product-card">
+    <a href="{% url 'storefront:product' item.slug %}">
+      <div class="image-box">
+        {% if item.card_image_key %}<img src="{% url 'storefront:product-image' item.slug item.card_image_key %}" alt="{{ item.card_image_alt }}" loading="lazy" decoding="async">{% else %}<span>Image unavailable</span>{% endif %}
+      </div>
+      <div class="card-info">
+        <h3>{{ item.title }}</h3>
+        {% if item.card_price != None %}<p class="price">From ₹{{ item.card_price|floatformat:2 }}</p>{% if item.card_sale_active %}<p class="sale-note">Sale · Regular <s>₹{{ item.card_regular_price|floatformat:2 }}</s></p>{% endif %}{% else %}<p>Price unavailable</p>{% endif %}
+        {% if item.card_in_stock %}<p class="availability">In stock</p>{% else %}<p class="availability sold-out">Out of stock</p>{% endif %}
+      </div>
+    </a>
+  </li>
+{% empty %}<li class="empty">No published products to show.</li>{% endfor %}
+</ul>

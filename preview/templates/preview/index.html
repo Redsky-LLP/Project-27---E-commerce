@@ -17,6 +17,7 @@
     <p>Fayis Commerce · P00 baseline</p>
     <h1>Synthetic catalogue</h1>
     <p>Read-only records loaded from PostgreSQL.</p>
+    <p><a href="{% url 'storefront:home' %}">Open storefront demonstration</a></p>
     <ul>
       {% for listing in listings %}
         <li><strong>{{ listing.name }}</strong><small>{{ listing.sku }} · {{ listing.category }}</small><span>₹{{ listing.price_rupees }}</span></li>

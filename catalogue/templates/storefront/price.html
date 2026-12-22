@@ -1,0 +1,6 @@
+<p class="price">
+  {% if variant.sale_is_active %}
+  Sale price: ₹{{ variant.effective_price|floatformat:2 }}
+  <span class="sale-note">Regular <s>₹{{ variant.regular_price|floatformat:2 }}</s></span>
+  {% else %}{% if prefix %}{{ prefix }}: {% endif %}₹{{ variant.effective_price|floatformat:2 }}{% endif %}
+</p>

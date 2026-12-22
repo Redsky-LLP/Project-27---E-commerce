@@ -1,0 +1,24 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+{% include 'storefront/crumbs.html' %}
+<h1>{{ page_title }}</h1>
+{% if child_page.object_list %}
+<section class="section" aria-labelledby="subcategories-title">
+  <h2 id="subcategories-title">Subcategories</h2>
+  {% include 'storefront/links.html' with links=child_page kind='category' only %}
+  {% include 'storefront/pager.html' with page=child_page parameter='child_page' label='Subcategory pages' other='page' other_number=page.number filter_query=filter_query only %}
+</section>
+{% endif %}
+<section class="section" aria-labelledby="catalogue-title">
+  <div class="section-heading"><h2 id="catalogue-title">Products</h2>{% if not filter_form.errors %}<span>{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}</span>{% endif %}</div>
+  {% include 'storefront/filters.html' %}
+  {% if filter_form.errors %}
+  <p class="empty" role="alert">Correct the highlighted filters to see products.</p>
+  {% elif not page.object_list and filter_query %}
+  <div class="empty"><h3>No matching products</h3><p>Try a different search or adjust your filters.</p></div>
+  {% else %}
+  {% include 'storefront/cards.html' with products=page only %}
+  {% if child_page %}{% include 'storefront/pager.html' with page=page parameter='page' label='Product pages' other='child_page' other_number=child_page.number filter_query=filter_query only %}{% else %}{% include 'storefront/pager.html' with page=page parameter='page' label='Product pages' filter_query=filter_query only %}{% endif %}
+  {% endif %}
+</section>
+{% endblock %}
