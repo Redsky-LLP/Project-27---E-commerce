@@ -1,6 +1,8 @@
 """Public specifications and one-unit P02 selection intent (not a cart/quote)."""
 import re
 
+from django.db.models import F
+
 from .models import AttributeDefinition, AttributeKind
 from .public_discoverability import resolve_public_product
 from .public_pricing import with_display_prices
@@ -99,6 +101,6 @@ def saved_selection(session):
     if product is None:
         return None, True
     selected = with_display_prices(public_variants().filter(
-        product_id=product.pk, sku=sku, on_hand__gt=0,
+        product_id=product.pk, sku=sku, on_hand__gt=F("reserved"),
     )).select_related("product").first()
     return selected, selected is None

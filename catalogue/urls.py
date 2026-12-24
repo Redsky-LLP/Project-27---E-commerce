@@ -1,9 +1,13 @@
 from django.urls import path
 
-from . import import_views, stock_views, views
+from . import delivery_views, import_views, stock_views, views
 
 urlpatterns = [
     path("", views.index, name="merchant-catalogue"),
+    path("delivery/", delivery_views.index, name="merchant-delivery"),
+    path("delivery/add/", delivery_views.command, name="merchant-delivery-create"),
+    path("delivery/<int:rule_id>/edit/", delivery_views.command, name="merchant-delivery-edit"),
+    path("delivery/<int:rule_id>/history/", delivery_views.history, name="merchant-delivery-history"),
     path("stock/", stock_views.index, name="merchant-stock"),
     path("stock/<int:variant_id>/", stock_views.history, name="merchant-stock-history"),
     path("stock/<int:variant_id>/adjust/", stock_views.adjust, name="merchant-stock-adjust"),

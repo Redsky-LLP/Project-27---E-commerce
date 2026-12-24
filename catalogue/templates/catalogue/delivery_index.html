@@ -1,0 +1,31 @@
+{% extends "catalogue/base.html" %}
+{% block title %}Delivery PIN rules{% endblock %}
+{% block content %}
+<h1>Delivery PIN rules</h1>
+<p>Synthetic delivery rules only. Exact PIN matching: variant, product, category, then store. Unmatched PINs and ambiguous category rules are blocked.</p>
+<p>Pickup and bulk PIN import are not enabled.</p>
+<p><a class="button" href="{% url 'merchant-delivery-create' %}">Add PIN rule</a></p>
+<section class="panel">
+    <div class="table-wrap" tabindex="0" aria-label="Delivery rules">
+        <table>
+            <thead><tr><th scope="col">PIN / Scope</th><th scope="col">Result</th><th scope="col">Synthetic terms</th><th scope="col">Revision</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+                {% for rule in page %}
+                <tr>
+                    <td><strong>{{ rule.pin }}</strong><div>{% include "catalogue/delivery_target.html" %}</div></td>
+                    <td>{{ rule.get_decision_display }}</td>
+                    <td>{% if rule.decision == 'allow' %}₹{{ rule.fee|floatformat:2 }} · {{ rule.eta_days }} days{% else %}Not deliverable{% endif %}</td>
+                    <td>{{ rule.revision }}</td>
+                    <td><div class="actions"><a href="{% url 'merchant-delivery-edit' rule.pk %}">Edit</a><a href="{% url 'merchant-delivery-history' rule.pk %}">History</a></div></td>
+                </tr>
+                {% empty %}<tr><td colspan="5">No PIN rules configured. Delivery is blocked until an applicable allow rule exists.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Delivery rule pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

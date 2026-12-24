@@ -5,7 +5,7 @@
 <p><a href="{% url 'merchant-stock' %}">All stock</a></p>
 <section class="panel">
     <h2>{{ variant.product.title }} · {{ variant.label }}</h2>
-    <p>On hand: <strong>{{ variant.on_hand }}</strong> · Reserved: 0 · Available: {{ variant.on_hand }} · Revision: {{ variant.stock_revision }}</p>
+    <p>On hand: <strong>{{ variant.on_hand }}</strong> · Reserved: {{ variant.reserved }} · Available: {{ variant.available_quantity }} · Revision: {{ variant.stock_revision }}</p>
     {% if may_adjust %}<a class="button" href="{% url 'merchant-stock-adjust' variant.pk %}">Adjust stock</a>{% endif %}
 </section>
 <section class="panel">
@@ -32,5 +32,20 @@
         <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
         {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
     </nav>
+</section>
+<section class="panel">
+    <h2>Reservation commitment history (latest 50)</h2>
+    <div class="table-wrap" tabindex="0" aria-label="Reservation commitment movements">
+        <table>
+            <thead><tr><th scope="col">Reservation / time</th><th scope="col">Transition</th><th scope="col">Change</th><th scope="col">Reserved before → after</th></tr></thead>
+            <tbody>
+            {% for event in reservation_movements %}
+            <tr><td>{{ event.line.reservation.reference }}<div>{{ event.recorded_at|date:"Y-m-d H:i:s T" }}</div></td>
+                <td>{% if event.revision == 1 %}Held{% else %}{{ event.line.reservation.get_state_display }}{% endif %}</td>
+                <td>{{ event.delta }}</td><td>{{ event.reserved_before }} → {{ event.reserved_after }}</td></tr>
+            {% empty %}<tr><td colspan="4">No reservation movements recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
 </section>
 {% endblock %}

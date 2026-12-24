@@ -1,0 +1,27 @@
+{% extends "catalogue/base.html" %}
+{% block title %}PIN rule history{% endblock %}
+{% block content %}
+<p><a href="{% url 'merchant-delivery' %}">Back to delivery rules</a></p>
+<h1>PIN rule history</h1>
+<p>{{ rule.pin }} · {% include "catalogue/delivery_target.html" %} · Current revision {{ rule.revision }}</p>
+<p><a href="{% url 'merchant-delivery-edit' rule.pk %}">Edit rule</a></p>
+<section class="panel">
+    <div class="table-wrap" tabindex="0" aria-label="Rule changes">
+        <table>
+            <thead><tr><th scope="col">Revision</th><th scope="col">Recorded</th><th scope="col">Result</th><th scope="col">Reason</th></tr></thead>
+            <tbody>
+                {% for change in page %}
+                <tr><td>{{ change.result_revision }}</td><td>{{ change.recorded_at }}</td>
+                    <td>{% if change.after.decision == 'allow' %}Allow · ₹{{ change.after.fee }} · {{ change.after.eta_days }} days{% else %}Deny{% endif %}</td>
+                    <td>{{ change.reason }}</td></tr>
+                {% empty %}<tr><td colspan="4">No recorded changes.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="Rule history pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+</section>
+{% endblock %}

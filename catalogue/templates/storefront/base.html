@@ -83,8 +83,22 @@
     .variant-amount .availability { display:block; font-weight:normal; }
     .selection-panel { border:1px solid var(--line); border-radius:.7rem; background:white; padding:1rem; margin:1rem 0; }
     .selection-panel .price { font-size:1.35rem; }
+    .delivery-check { border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin:1rem 0; padding:1rem 0; }
+    .delivery-check .filter-actions { align-items:flex-end; }
+    .delivery-check .filter-field { flex:1 1 9rem; }
+    .delivery-check .filter-help { margin:.4rem 0; }
+    .delivery-result { background:#e9eee3; border:1px solid var(--line); border-radius:.45rem; padding:.75rem; margin:.65rem 0; }
+    .delivery-result p:last-child { margin-bottom:0; }
     .selection-error { border:1px solid #b85f49; color:#8a3023; border-radius:.45rem; padding:.75rem; background:#fff8f5; }
     .selection-hint { font-size:.9rem; color:var(--muted); }
+    .cart-quantity { max-width:8rem; }
+    .cart-lines { list-style:none; padding:0; display:grid; gap:.8rem; }
+    .cart-line { margin:0; }
+    .cart-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:flex-end; }
+    .cart-actions form { margin:0; }
+    .cart-actions .filter-actions { align-items:flex-end; }
+    .cart-summary { max-width:38rem; }
+    .cart-remove { color:var(--ink); background:white; border:1px solid var(--line)!important; }
     .intent-page { max-width:38rem; margin:1.5rem auto; }
     .specs { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.3rem .8rem; }
     .specs dt { color:var(--muted); }
@@ -105,6 +119,7 @@
     <a href="{% url 'storefront:categories' %}"{% if active_navigation == 'categories' %} aria-current="page"{% endif %}>Categories</a>
     <a href="{% url 'storefront:collections' %}"{% if active_navigation == 'collections' %} aria-current="page"{% endif %}>Collections</a>
     <a href="{% url 'storefront:products' %}"{% if active_navigation == 'products' %} aria-current="page"{% endif %}>All products</a>
+    <a href="{% url 'storefront:cart' %}"{% if active_navigation == 'cart' %} aria-current="page"{% endif %}>Cart</a>
   </nav>
 </div></header>
 <main id="main" class="shell" tabindex="-1">{% block content %}{% endblock %}</main>

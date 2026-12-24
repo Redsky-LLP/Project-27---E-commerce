@@ -2,7 +2,7 @@
 {% block title %}Stock{% endblock %}
 {% block content %}
 <h1>Stock</h1>
-<p>On-hand and available quantities are equal in P01. Reservations are not enabled.</p>
+<p>On-hand is physical stock. Available stock excludes active synthetic reservations.</p>
 <section class="panel">
     <p>{{ page.paginator.count }} variants</p>
     <div class="table-wrap" tabindex="0" aria-label="Variant stock balances">
@@ -12,7 +12,7 @@
                 {% for variant in page %}
                 <tr>
                     <td><strong>{{ variant.sku }}</strong><div>{{ variant.product.title }} · {{ variant.label }}</div></td>
-                    <td>{{ variant.on_hand }}</td><td>0</td><td>{{ variant.on_hand }}</td>
+                    <td>{{ variant.on_hand }}</td><td>{{ variant.reserved }}</td><td>{{ variant.available_quantity }}</td>
                     <td><div class="actions">
                         <a href="{% url 'merchant-stock-history' variant.pk %}">History</a>
                         {% if may_adjust and variant.product.state != 'archived' %}

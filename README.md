@@ -1,4 +1,4 @@
-# Fayis E-commerce · P02 storefront browsing
+# Fayis E-commerce · P03 delivery, cart pricing and reservation
 
 The accepted P00 technical foundation provides a Django 5.2 modular monolith,
 PostgreSQL 17, Gunicorn, Docker Compose, a four-row synthetic preview seed,
@@ -10,13 +10,21 @@ collection browsing, search/filter/sort/pagination, ready product images,
 exact SKU and specifications, regular/active-sale display, locally scoped
 session selection intent, page metadata and canonical URL discovery.
 
+P03 adds exact selected-SKU delivery PIN checks, owner-only manual
+versioned scoped rules, session-owned cart quantities, current server quote
+calculation and explicit confirmation, and PostgreSQL-guarded synthetic
+stock reservations with replay-safe release and expiry. The P02 one-unit
+advisory intent route remains compatible; the storefront now offers the
+separate authoritative synthetic cart. Merchant accounts and policy rules
+require explicit provisioning in a disposable synthetic environment; the
+P00 seed and P03 migrations do not create delivery coverage or holds.
+
 This is a review candidate, not a production or commercial release.
-There is no authoritative cart, reservation, PIN validation, checkout,
-payment, refund, customer export or fulfilment implementation. The P02
-session intent is one advisory SKU selection; it is not a quote or stock
-reservation. Merchant accounts are synthetic
-and must be provisioned explicitly in an isolated environment; the P00 seed
-does not create them.
+D04/D05 business-policy approvals are outstanding. Only restricted fixture
+arithmetic and delivery examples are used; pickup and bulk PIN import are
+withheld. No order creation, stock consumption, payment execution,
+authoritative checkout submission, refund, customer export, carrier call
+or fulfilment activation.
 
 - Accepted P00 technical SHA: `14e174a8a731e456e355d2a8ec9430087cd51ab9`.
 - P00 reconciliation SHA: `a909133671086698d20d29e403c7d5e911a2c22b`.
@@ -27,13 +35,17 @@ does not create them.
   `0011d05d257b635ad249540b7b18f155142d09fc`.
 - P02 authorization boundaries, entry and validation: [docs/p02](docs/p02/).
 - P02 completion candidate: [P02 completion report](docs/p02/P02_COMPLETION_REPORT.md).
+- Accepted P02 technical SHA for bounded P03 progression:
+  `2036b175824db2895ae0f97c6d337f85ed39f748`.
+- P03 entry, decisions, gaps and validation: [docs/p03](docs/p03/).
+- P03 developer handoff: [P03 completion report](docs/p03/P03_COMPLETION_REPORT.md).
 - Governing instructions: supplied Sets 01-04 v1.0.2; authoritative repository,
   approved SHA and attributable approval link remain open under inherited gaps.
 
 The original starter is preserved by the root baseline commit and
-`SHA256SUMS`. The final immutable P02 source/evidence identity belongs in the
-separate post-commit review evidence manifest. P01 historical evidence is
-retained without rewriting its accepted technical source.
+`SHA256SUMS`. The final immutable P03 source/evidence identity belongs in the
+separate post-commit review evidence manifest. Prior P00-P02 evidence is
+retained without rewriting accepted technical source.
 
 ## Security boundaries
 
@@ -89,6 +101,30 @@ expired-schedule review through the owning catalogue service. Preserve
 its actual output and browser evidence; do not seed real merchant data.
 See [P02 validation evidence](docs/p02/VALIDATION_EVIDENCE.md) for exact
 commands, observed checkpoint results, fixture isolation and limitations.
+
+## P03 restricted synthetic review
+
+Product delivery checks and the session cart are under `/shop/`; view the
+cart at `/shop/cart/`. Merchant owner rules are at
+`/merchant/catalogue/delivery/`. Exact six-digit rules use variant,
+product, unique applicable category, then store scope; explicit denial,
+missing and ambiguous rules block. Cart quote eligibility requires one
+shared effective rule revision for every line, current stock and current
+server-derived amounts. An old quote is never automatically confirmed.
+Synthetic inclusive amounts have zero additional fixture tax, no
+statutory billing or live delivery promise. Holds change reserved rather
+than on-hand stock and expire at a five-minute technical maximum capped
+by quote expiry; overdue holds remain protected until processed. The
+guarded internal `expire_shop_reservations --limit 100` command can process
+due holds repeatedly without duplicate release. No production scheduler
+is enabled.
+
+The external isolated P03 demo driver creates explicit temporary synthetic
+fixtures, supports authorized schedule repricing, hold/expiry readback and
+cleanup, and records its exact candidate identities. No reusable demo
+credentials or secret configuration belong in source or evidence. See
+[P03 validation evidence](docs/p03/VALIDATION_EVIDENCE.md). The demo is
+not a substitute for independent visual review or the final tested SHA.
 
 ## Evidence boundary
 

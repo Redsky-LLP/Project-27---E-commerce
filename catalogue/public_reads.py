@@ -29,8 +29,8 @@ def public_products():
 def public_variants():
     """Sellable, priced variants belonging to a currently public product.
 
-    Keep sold-out variants visible for the required unavailable state. On-hand
-    is the P01 balance (no holds exist); no availability promise or mutation.
+    Keep sold-out variants visible for the required unavailable state.
+    Available quantity is physical on-hand minus persisted active holds.
     Effective active-sale display is supplied by the shared public pricing annotation.
     """
     return Variant.objects.filter(

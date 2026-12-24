@@ -1,0 +1,1 @@
+{{ rule.get_scope_display }}{% if rule.category_id %}: {{ rule.category.name }} ({{ rule.category.slug }}){% elif rule.product_id %}: {{ rule.product.title }} ({{ rule.product.slug }}){% elif rule.variant_id %}: {{ rule.variant.sku }}{% endif %}

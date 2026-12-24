@@ -1,0 +1,14 @@
+{% extends "catalogue/base.html" %}
+{% block title %}{% if rule %}Edit PIN rule{% else %}Add PIN rule{% endif %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'merchant-delivery' %}">Back to delivery rules</a></p>
+<h1>{% if rule %}Edit PIN rule{% else %}Add PIN rule{% endif %}</h1>
+{% if rule %}<p>{{ rule.pin }} · {% include "catalogue/delivery_target.html" %} · Revision {{ rule.revision }}</p>{% endif %}
+<p>Configure only an approved synthetic example. Denied rules must not specify delivery terms.</p>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+<form method="post" class="panel">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save PIN rule</button>
+</form>
+{% endblock %}

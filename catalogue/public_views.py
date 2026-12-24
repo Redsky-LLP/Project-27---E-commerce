@@ -1,11 +1,16 @@
 """Public synthetic browsing and narrowly scoped cart intent; no merchant mutation."""
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.http import FileResponse, HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST, require_safe
 
+from accounts.models import MerchantStore
+
+from .cart_services import form_identity, session_binding
+from .delivery_services import evaluate_delivery, normalize_pin
 from .media import synthetic_image_path
 from .public_browse import HOME_SECTION_SIZE, PAGE_SIZE, PublicCategoryTree, product_cards, public_collections, store_name
 from .public_detail import CART_INTENT_KEY, public_specifications, requested_sku, saved_selection
@@ -14,8 +19,8 @@ from .public_discoverability import (
 )
 from .public_filters import StorefrontFilters
 from .public_pricing import with_display_prices
-from .public_reads import public_media, public_products, public_variants
-from .services import MAX_VARIANTS_PER_PRODUCT
+from .public_reads import SYNTHETIC_STORE_ID, public_media, public_products, public_variants
+from .services import CatalogueInvalid, MAX_VARIANTS_PER_PRODUCT
 
 
 @never_cache
@@ -61,6 +66,8 @@ def _listing(request, products):
 
 def _render(request, template, context, *, status=200, canonical=None):
     status = 404 if context.get("not_found") else status
+    if template == "product.html" and context.get("selected") is not None:
+        context.update(form_identity(session_binding(request.session)))
     store = store_name()
     metadata = page_metadata(request, store, context, canonical, status)
     response = render(request, "storefront/" + template,
@@ -180,6 +187,72 @@ def product_detail(request, slug):
                    canonical=public_path("product", product.slug))
 
 
+def _delivery_feedback(context, message, *, eligible=False, fee=None, eta_days=None, invalid_pin=False):
+    # Pass only customer-safe presentation values. Internal rule identities,
+    # matched scopes, policy revisions and merchant audit data stay server-side.
+    context["delivery_feedback"] = {
+        "message": message, "eligible": eligible, "fee": fee,
+        "eta_days": eta_days, "invalid_pin": invalid_pin,
+    }
+
+
+@never_cache
+@require_POST
+@csrf_protect
+@transaction.atomic
+def check_delivery(request, slug):
+    """Advisory POST for exactly one currently published selected SKU.
+
+    Acquire the same store lock as accepted catalogue/stock/rule mutations
+    before reading any product context. Later cart/quote commands will
+    re-evaluate delivery with authoritative quantities and price under their
+    owning transaction. This request writes no session/cart/stock/policy data.
+    """
+    if MerchantStore.objects.select_for_update().filter(pk=SYNTHETIC_STORE_ID).first() is None:
+        return _not_found(request)
+    # Mutation-style POST paths are never resolved through former public aliases.
+    product = public_products().filter(slug=slug).first()
+    if product is None:
+        return _not_found(request)
+    sku, error = requested_sku(request.POST)
+    if request.GET or request.FILES or set(request.POST) - {"sku", "pin", "csrfmiddlewaretoken"} or any(
+        len(request.POST.getlist(key)) != 1 for key in request.POST
+    ):
+        error = "Submit only one selected SKU and one PIN code."
+    elif sku is None and error is None:
+        error = "Choose a variant before checking delivery."
+    context = _detail_context(product, sku, error)
+    if context["selection_error"] or context["selected"] is None:
+        return _render(request, "product.html", context, status=400)
+    selected = context["selected"]
+    try:
+        pin = normalize_pin(request.POST.get("pin"))
+    except CatalogueInvalid:
+        _delivery_feedback(context, "Enter exactly six PIN digits.", invalid_pin=True)
+        return _render(request, "product.html", context, status=400)
+    # Do not store a PIN in the session, redirect URL, price or cart data.
+    # Re-display only a normalized valid PIN in the current no-store response.
+    context["delivery_pin"] = pin
+    if selected.available_quantity < 1:
+        _delivery_feedback(context, "Delivery check unavailable: this variant is out of stock.")
+        return _render(request, "product.html", context, status=409)
+    result = evaluate_delivery(selected.pk, pin)
+    if result.eligible:
+        _delivery_feedback(context, "Delivery available for this PIN.", eligible=True,
+                           fee=result.fee, eta_days=result.eta_days)
+    else:
+        # Both explicit deny and no match are customer-facing unsupported PINs.
+        # Unresolved category conflict is not disclosed as an internal policy map.
+        message = (
+            "Delivery is not available for this PIN."
+            if result.code in ("explicit_deny", "no_rule")
+            else "Delivery could not be confirmed for this PIN."
+        )
+        _delivery_feedback(context, message)
+    # No canonical metadata for POST result; _render marks it noindex/nofollow.
+    return _render(request, "product.html", context)
+
+
 @never_cache
 @require_POST
 @csrf_protect
@@ -202,7 +275,7 @@ def add_cart_intent(request, slug):
     if context["selection_error"] or context["selected"] is None:
         return _render(request, "product.html", context, status=400)
     selected = context["selected"]
-    if selected.on_hand < 1:
+    if selected.available_quantity < 1:
         context["selection_error"] = "This variant is out of stock. Choose another variant."
         return _render(request, "product.html", context, status=409)
     # Repeated selection replaces the one intended line, never increments

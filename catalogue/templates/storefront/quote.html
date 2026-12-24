@@ -1,0 +1,52 @@
+<section class="selection-panel cart-summary" aria-labelledby="quote-title">
+  <h2 id="quote-title">Review server quote</h2>
+  {% if quote_stale %}
+  <p class="selection-error" role="status">Your previously issued quote is no longer current. Review the cart and request a fresh quote.</p>
+  {% endif %}
+  {% if quote %}
+  <p>Quote version {{ quote.version }} · expires {{ quote.expires_at|date:"d M Y, H:i:s T" }}</p>
+  <dl class="specs">
+    <dt>Regular item subtotal</dt><dd>₹{{ quote.regular_subtotal|floatformat:2 }}</dd>
+    <dt>Sale discount</dt><dd>−₹{{ quote.discount|floatformat:2 }}</dd>
+    <dt>Current item subtotal</dt><dd>₹{{ quote.subtotal|floatformat:2 }}</dd>
+    <dt>Delivery charge</dt><dd>₹{{ quote.delivery_fee|floatformat:2 }}</dd>
+    <dt>Additional tax (fixture)</dt><dd>₹{{ quote.additional_tax|floatformat:2 }}</dd>
+    <dt><strong>Synthetic quote total (INR)</strong></dt><dd><strong>₹{{ quote.total|floatformat:2 }}</strong></dd>
+    <dt>Estimated delivery</dt><dd>{{ quote.eta_days }} day{{ quote.eta_days|pluralize }}</dd>
+  </dl>
+  <p class="selection-hint">Inclusive-price arithmetic demonstration only. Statutory tax breakdown is not configured. No payment or order is created.</p>
+  {% if quote.confirmed_at %}
+  <p class="delivery-result" role="status">Quote confirmed. Stock is not reserved; the quote will be revalidated before any reservation.</p>
+  <form method="post" action="{% url 'storefront:cart-reservation' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="reserve">
+    <input type="hidden" name="reference" value="{{ quote.reference }}">
+    <input type="hidden" name="revision" value="{{ quote.version }}">
+    <input type="hidden" name="operation_id" value="{{ reservation_operation }}">
+    <button type="submit" class="button">Reserve stock</button>
+  </form>
+  {% else %}
+  <form action="{% url 'storefront:cart-quote' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm">
+    <input type="hidden" name="revision" value="{{ quote.cart_revision }}">
+    <input type="hidden" name="quote_version" value="{{ quote.version }}">
+    <input type="hidden" name="quote_ref" value="{{ quote.reference }}">
+    <input type="hidden" name="operation_id" value="{{ quote_operation }}">
+    <button type="submit" class="button">Confirm this quote</button>
+  </form>
+  {% endif %}
+  {% elif quote_eligible %}
+  <form action="{% url 'storefront:cart-quote' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="issue">
+    <input type="hidden" name="revision" value="{{ cart_revision }}">
+    <input type="hidden" name="quote_version" value="{{ quote_version }}">
+    <input type="hidden" name="quote_ref" value="{{ quote_ref }}">
+    <input type="hidden" name="operation_id" value="{{ quote_operation }}">
+    <button type="submit" class="button">{% if quote_stale %}Request new quote{% else %}Request quote{% endif %}</button>
+  </form>
+  {% else %}
+  <p class="selection-hint">A quote requires current stock and confirmed delivery for every item. Resolve the issues above first.</p>
+  {% endif %}
+</section>

@@ -16,7 +16,7 @@ from accounts.services import require_grant
 from . import forms
 from .media import synthetic_image_path
 from .models import (
-    AttributeDefinition, AttributeKind, CatalogueChange, Category, Collection,
+    AttributeDefinition, AttributeKind, CatalogueChange, Category, Collection, DeliveryRule,
     MediaStatus, Product, ProductMedia, ProductState, PublicSlugAlias, Variant,
 )
 
@@ -347,6 +347,8 @@ def _apply(store_id, action, target, data):
         except ProtectedError as error:
             if PublicSlugAlias.objects.filter(store_id=store_id, category_id=target.pk).exists():
                 raise CatalogueConflict("Category cannot be removed while former public URLs reference it.") from error
+            if DeliveryRule.objects.filter(store_id=store_id, category_id=target.pk).exists():
+                raise CatalogueConflict("Category cannot be removed while delivery rules reference it.") from error
             raise CatalogueConflict("Category cannot be removed while children, products or collections reference it.") from error
         return None
 

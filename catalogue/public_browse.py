@@ -1,7 +1,7 @@
 """Bounded storefront navigation and card reads over P01 catalogue records."""
 from collections import defaultdict
 
-from django.db.models import Exists, OuterRef, Subquery
+from django.db.models import Exists, F, OuterRef, Subquery
 
 from accounts.models import MerchantStore
 from .models import Category, Collection
@@ -90,7 +90,7 @@ def product_cards(products=None):
         card_price=Subquery(starting.values("effective_price")[:1]),
         card_regular_price=Subquery(starting.values("regular_price")[:1]),
         card_sale_active=Subquery(starting.values("sale_is_active")[:1]),
-        card_in_stock=Exists(variants.filter(on_hand__gt=0)),
+        card_in_stock=Exists(variants.filter(on_hand__gt=F("reserved"))),
         card_image_key=Subquery(first_image.values("storage_key")[:1]),
         card_image_alt=Subquery(first_image.values("alt_text")[:1]),
     ).order_by("title", "slug")

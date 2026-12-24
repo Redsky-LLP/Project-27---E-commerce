@@ -11,6 +11,7 @@
     <p>{{ member.store.name }} — {{ member.get_role_display }}</p>
     {% if may_manage_roles %}
     <p><a href="{% url 'merchant-roles' %}">Manage staff permissions</a></p>
+    <p><a href="{% url 'merchant-delivery' %}">Delivery PIN rules</a></p>
     {% endif %}
     {% if may_view_catalogue %}
     <p><a href="{% url 'merchant-catalogue' %}">Catalogue</a></p>

@@ -1,0 +1,88 @@
+{% extends 'storefront/base.html' %}
+{% block content %}
+<h1>{{ page_title }}</h1>
+<p class="selection-hint">Synthetic cart · prices and availability are rechecked here.{% if not active_reservation %} No stock is held yet.{% endif %}</p>
+{% include "storefront/reservation.html" %}
+{% if cart_error %}<p class="selection-error" role="alert">{{ cart_error }}</p>{% endif %}
+{% if items %}
+<ul class="cart-lines">
+  {% for item in items %}
+  <li class="selection-panel cart-line">
+    {% if item.variant %}
+    <h2><a href="{% url 'storefront:product' item.variant.product.slug %}?sku={{ item.variant.sku|urlencode }}">{{ item.variant.product.title }}</a></h2>
+    <p>{{ item.variant.label }} · SKU {{ item.variant.sku }}</p>
+    {% include 'storefront/price.html' with variant=item.variant prefix="Current unit price" only %}
+    <p>Line subtotal: ₹{{ item.amount|floatformat:2 }}</p>
+    {% else %}
+    <h2>Unavailable item</h2>
+    {% endif %}
+    <p>Quantity: {{ item.quantity }}</p>
+    {% if item.stock_error and not active_reservation or not item.variant %}<p class="selection-error" role="status">{{ item.stock_error }}</p>{% endif %}
+    <p>{{ item.delivery_message }}</p>
+    {% if item.delivery.eligible %}
+    <dl class="specs">
+      <dt>Rule charge</dt><dd>₹{{ item.delivery.fee|floatformat:2 }}</dd>
+      <dt>Estimated delivery</dt><dd>{{ item.delivery.eta_days }} day{{ item.delivery.eta_days|pluralize }}</dd>
+    </dl>
+    {% endif %}
+    {% if not active_reservation %}
+    <div class="cart-actions">
+      {% if item.variant %}
+      <form method="post" action="{% url 'storefront:cart-change' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="set">
+        <input type="hidden" name="reference" value="{{ item.reference }}">
+        <input type="hidden" name="revision" value="{{ cart_revision }}">
+        <input type="hidden" name="operation_id" value="{{ item.set_operation }}">
+        <div class="filter-actions"><div class="filter-field cart-quantity">
+          <label for="quantity-{{ forloop.counter }}">Quantity for {{ item.variant.sku }}</label>
+          <input id="quantity-{{ forloop.counter }}" name="quantity" type="number" min="1" max="99" value="{{ item.quantity }}" required>
+        </div><button type="submit" class="button">Update</button></div>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'storefront:cart-change' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="reference" value="{{ item.reference }}">
+        <input type="hidden" name="revision" value="{{ cart_revision }}">
+        <input type="hidden" name="operation_id" value="{{ item.remove_operation }}">
+        <button type="submit" class="button cart-remove" aria-label="Remove {% if item.variant %}{{ item.variant.sku }}{% else %}unavailable item{% endif %}">Remove</button>
+      </form>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if not active_reservation %}
+<section class="selection-panel cart-summary" aria-labelledby="cart-delivery">
+  <h2 id="cart-delivery">Confirm delivery</h2>
+  <form method="post" action="{% url 'storefront:cart-change' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delivery">
+    <input type="hidden" name="revision" value="{{ cart_revision }}">
+    <input type="hidden" name="operation_id" value="{{ cart_operation }}">
+    <div class="filter-actions">
+      <div class="filter-field"><label for="cart-pin">Delivery PIN code</label>
+        <input id="cart-pin" name="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" value="{{ pin }}" required>
+      </div>
+      <button type="submit" class="button">Check all items</button>
+    </div>
+  </form>
+  <p class="{% if delivery_ok %}delivery-result{% else %}selection-hint{% endif %}" role="status">{{ delivery_message }}</p>
+  {% if delivery_ok %}
+  <dl class="specs">
+    <dt>Illustrative delivery charge</dt><dd>₹{{ delivery_fee|floatformat:2 }}</dd>
+    <dt>Synthetic ETA</dt><dd>{{ eta_days }} day{{ eta_days|pluralize }}</dd>
+  </dl>
+  {% endif %}
+  {% if not stock_ok %}<p class="selection-error">Resolve unavailable quantities before continuing.</p>{% endif %}
+  {% if subtotal != None %}<p><strong>Current item subtotal: ₹{{ subtotal|floatformat:2 }}</strong></p>{% endif %}
+  <p class="selection-hint">The cart subtotal is not a payable quote. Request a server quote below when all items are eligible.</p>
+</section>
+{% include "storefront/quote.html" %}
+{% endif %}
+{% else %}
+<p class="empty">{{ delivery_message }}</p>
+{% endif %}
+<a class="button" href="{% url 'storefront:products' %}">Continue browsing</a>
+{% endblock %}

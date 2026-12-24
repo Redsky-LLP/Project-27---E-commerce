@@ -1,0 +1,22 @@
+{% if active_reservation %}
+<section class="selection-panel cart-summary" aria-labelledby="reservation-title">
+  <h2 id="reservation-title">Stock reservation</h2>
+  {% if reservation_overdue %}
+  <p class="selection-error" role="status">Hold time has ended. Stock remains protected until the expiry transition is processed. Release the hold to continue.</p>
+  {% else %}
+  <p class="delivery-result" role="status">Stock reserved for this cart until {{ active_reservation.expires_at|date:"d M Y, H:i:s T" }}.</p>
+  {% endif %}
+  <p>Reserved quote version {{ active_reservation.quote.version }} · synthetic quote total ₹{{ active_reservation.quote.total|floatformat:2 }}</p>
+  <p class="selection-hint">Release the hold to modify quantities or delivery PIN. Current catalogue values may change; no order or payment has been created.</p>
+  <form method="post" action="{% url 'storefront:cart-reservation' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="release">
+    <input type="hidden" name="reference" value="{{ active_reservation.reference }}">
+    <input type="hidden" name="revision" value="{{ active_reservation.revision }}">
+    <input type="hidden" name="operation_id" value="{{ reservation_operation }}">
+    <button type="submit" class="button cart-remove">Release hold</button>
+  </form>
+</section>
+{% elif reservation %}
+<p class="delivery-result" role="status">Previous hold {{ reservation.get_state_display|lower }}. Request and confirm a fresh quote to reserve again.</p>
+{% endif %}

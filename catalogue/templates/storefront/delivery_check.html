@@ -1,0 +1,34 @@
+<section class="delivery-check" aria-labelledby="delivery-title">
+  <h3 id="delivery-title">Check delivery</h3>
+  {% if selected.available_quantity > 0 %}
+  <form method="post" action="{% url 'storefront:check-delivery' product.slug %}">
+    {% csrf_token %}
+    <input type="hidden" name="sku" value="{{ selected.sku }}">
+    <div class="filter-actions">
+      <div class="filter-field">
+        <label for="delivery-pin">Delivery PIN code</label>
+        <input id="delivery-pin" name="pin" type="text" inputmode="numeric" autocomplete="off"
+               maxlength="6" pattern="[0-9]{6}" required aria-describedby="delivery-help"
+               {% if delivery_feedback.invalid_pin %}aria-invalid="true"{% endif %}
+               value="{{ delivery_pin|default:'' }}" placeholder="6 digits">
+      </div>
+      <button type="submit" class="button">Check PIN</button>
+    </div>
+    <p id="delivery-help" class="filter-help">Synthetic PIN check for the selected variant. Delivery, price and stock will be rechecked in the cart.</p>
+  </form>
+  {% elif not delivery_feedback %}
+  <p class="selection-hint">Delivery check available when this variant is in stock.</p>
+  {% endif %}
+  {% if delivery_feedback %}
+  <div class="{% if delivery_feedback.eligible %}delivery-result{% else %}selection-error{% endif %}" role="{% if delivery_feedback.invalid_pin %}alert{% else %}status{% endif %}">
+    <p><strong>{{ delivery_feedback.message }}</strong></p>
+    {% if delivery_feedback.eligible %}
+    <dl class="specs">
+      <dt>Synthetic delivery charge</dt><dd>₹{{ delivery_feedback.fee|floatformat:2 }}</dd>
+      <dt>Synthetic ETA</dt><dd>{{ delivery_feedback.eta_days }} day{{ delivery_feedback.eta_days|pluralize }}</dd>
+    </dl>
+    <p class="selection-hint">Preliminary estimate only; no stock is reserved and no payable quote is issued.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>

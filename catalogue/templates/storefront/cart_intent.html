@@ -9,7 +9,7 @@
     <p>{{ selected.label }}</p>
     <dl class="specs"><dt>SKU</dt><dd>{{ selected.sku }}</dd><dt>Intended quantity</dt><dd>1</dd></dl>
     {% include "storefront/price.html" with variant=selected prefix="Current unit price" only %}
-    <p class="availability">In stock · {{ selected.on_hand }} available</p>
+    <p class="availability">In stock · {{ selected.available_quantity }} available</p>
   </section>
   <p class="selection-hint">This is a selection only. Price and availability may change. No reservation, quote, checkout or payment has been created.</p>
   {% elif stale %}

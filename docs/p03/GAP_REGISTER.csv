@@ -1,0 +1,20 @@
+gap_id,status,owner,disposition
+P00-GAP-001,OPEN,Maintainer,Approved instructions repository URL and Git SHA outstanding
+P00-GAP-002,PARTIALLY_VERIFIED,Reviewer,P00 source and CI independently reviewed; attached Repomix and validation artifacts still require independent acceptance
+P00-GAP-003,OPEN,Product Owner,Retain D01-D09 decisions and resolve mandatory dependencies at owning gates; P03 D04/D05 confirmation or authorized restricted fallback pending; separate customer queue
+P00-GAP-004,OPEN,Maintainer,Official 98 completion format still outstanding; use supplied provisional template with limitations
+P00-GAP-005,SUPERSEDED,Maintainer,Consolidated into P00-GAP-004
+P00-GAP-006,DEFERRED_TO_P07,Platform lead,Portability qualification under P07
+P00-GAP-007,OPEN,Maintainer,Attributable governing post and owner/reviewer identity records outstanding; developer-supplied P02 review text authorizes bounded P03 progression; formal references still needed
+P01-GAP-001,PARTIALLY_VERIFIED,Technical owner/reviewer,P01 source and 78-test CI independently verified; original evidence ZIP inaccessible to independent mechanism; actual Repomix and manifest inspection by reviewer remains open; use approved accessible location
+P01-GAP-002,OPEN,Technical owner/reviewer,19 developer screenshot files prepared; actual browser artifacts not independently inspected; approved browser runner still outstanding
+P01-GAP-003,OPEN,Product owner/reviewer,Carry UI consistency and optional search/filter polish forward for consolidated UI/UX review without scope expansion
+P01-GAP-004,CLOSED,Reviewer,Reviewer authorized closure based on independently verified exact P01 CI including all 78 passing tests and direct refund/export negative paths
+P01-GAP-005,OPEN_NON_BLOCKING,Technical owner,Record GitHub Actions checkout runtime deprecation warning as maintenance; no new P01 corrective cycle; change pinned runtime only under separately validated maintenance
+P02-GAP-001,OPEN,Technical owner/reviewer,P02 reviewer retained browser runner and actual visual inspection at applicable acceptance gate; developer 22/22 screenshot inventory; no independent inspection or sensitive-data clearance inferred
+P02-GAP-002,OPEN,Technical owner/reviewer,P02 reviewer requires independently accessible review evidence repository/location with Repomix screenshots logs diff and checksum manifest; retain immutable ZIP and unresolved P00/P01 access obligations; no new repository without developer/owner authorization
+P02-GAP-003,SAFE_TO_DEFER,Technical owner,P02 reviewer accepted deferral; original populated-upgrade driver fingerprint extraction failed; retain original and supplemental evidence (17 tables/91 records matched); correct log encoding before reuse; independent artifact inspection pending
+P03-GAP-001,OPEN,Technical owner/reviewer,Developer reports 23 screenshot files; actual contents and approved browser runner remain unverified; explicit keyboard-focus and exact 390px evidence not established by inventory; inspect at applicable review gate
+P03-GAP-002,OPEN,Technical owner/reviewer,P03 complete exact-commit evidence independently accessible review location still required; retain manifest and ZIP plus inherited access qualifications; no new repository without authorization
+P03-GAP-003,CORRECTED_DEVELOPER_VALIDATED,Technical owner,P03_06 focused cart insert errors corrected in P03_06a; later full 209-test candidate PASS; preserve original failure and corrected log; independent exact final source and CI pending
+P03-GAP-004,OPEN_AT_OWNING_GATE,Platform lead/merchant owner,Production expiry scheduling and operational retention unapproved; internal bounded replay-safe worker demonstrated only in synthetic scope; no provider or deployment activation

@@ -9,7 +9,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import MerchantPermission
 
-from .models import ProductState, StockLedger, Variant
+from .models import ProductState, ReservationMovement, StockLedger, Variant
 from .services import CatalogueConflict, CatalogueInvalid
 from .stock_forms import StockAdjustmentForm
 from .stock_services import adjust_stock, authorize_stock
@@ -44,6 +44,9 @@ def history(request, variant_id):
     ).select_related("actor__user").order_by("-result_revision")
     return render(request, "catalogue/stock_history.html", {
         "variant": variant, "page": Paginator(events, 25).get_page(request.GET.get("page")),
+        "reservation_movements": ReservationMovement.objects.filter(
+            line__variant=variant, line__reservation__cart__store_id=member.store_id,
+        ).select_related("line__reservation").order_by("-pk")[:50],
         "may_adjust": variant.product.state != ProductState.ARCHIVED
         and member.grants.filter(permission=MerchantPermission.STOCK_ADJUST).exists(),
         "may_catalogue": member.grants.filter(permission=MerchantPermission.CATALOGUE_VIEW).exists(),

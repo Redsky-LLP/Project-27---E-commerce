@@ -17,16 +17,27 @@
         <h3 id="selection-title">{{ selected.label }}</h3>
         <dl class="specs"><dt>SKU</dt><dd>{{ selected.sku }}</dd></dl>
         {% include "storefront/price.html" with variant=selected only %}
-        {% if selected.on_hand > 0 %}
-        <p class="availability">In stock · {{ selected.on_hand }} available</p>
-        <form method="post" action="{% url 'storefront:add-cart-intent' product.slug %}">
-          {% csrf_token %}
-          <input type="hidden" name="sku" value="{{ selected.sku }}">
-          <p class="selection-hint">Saves a one-unit selection for this preview; no stock is reserved.</p>
-          <button type="submit" class="button">Add to cart</button>
-        </form>
+        {% if selected.available_quantity > 0 %}
+        <p class="availability">In stock · {{ selected.available_quantity }} available</p>
         {% else %}
         <p class="availability sold-out">Out of stock</p><p class="selection-hint">Choose an in-stock variant to add a selection.</p>
+        {% endif %}
+        {% include "storefront/delivery_check.html" %}
+        {% if selected.available_quantity > 0 %}
+        <form method="post" action="{% url 'storefront:cart-add' product.slug %}">
+          {% csrf_token %}
+          <input type="hidden" name="sku" value="{{ selected.sku }}">
+          <input type="hidden" name="revision" value="{{ cart_revision }}">
+          <input type="hidden" name="operation_id" value="{{ cart_operation }}">
+          <div class="filter-actions">
+            <div class="filter-field cart-quantity">
+              <label for="add-quantity">Quantity</label>
+              <input id="add-quantity" name="quantity" type="number" min="1" max="99" value="1" required>
+            </div>
+          </div>
+          <p class="selection-hint">Quantity is checked when added. No stock is reserved.</p>
+          <button type="submit" class="button">Add to cart</button>
+        </form>
         {% endif %}
         {% if variant_specs %}
         <h3>Variant specifications</h3>
@@ -34,7 +45,7 @@
         {% endif %}
       </div>
       {% else %}
-      <p class="selection-hint">Select a variant to see its exact price, stock and specifications.</p>
+      <p class="selection-hint">Select a variant to see its exact price, stock and specifications and check delivery.</p>
       {% endif %}
       <nav aria-label="Product variants">
         {% if variants|length > 8 %}<details{% if not selected %} open{% endif %}><summary>View all {{ variants|length }} variants</summary>{% endif %}
@@ -42,7 +53,7 @@
           {% for variant in variants %}
           <li><a href="{% url 'storefront:product' product.slug %}?sku={{ variant.sku|urlencode }}"{% if selected.sku == variant.sku %} aria-current="true"{% endif %}>
             <span><strong>{{ variant.label }}</strong><span class="variant-sku">{{ variant.sku }}</span></span>
-            <span class="variant-amount">₹{{ variant.effective_price|floatformat:2 }}{% if variant.sale_is_active %}<span class="sale-note">Sale</span>{% endif %}<span class="availability{% if not variant.on_hand %} sold-out{% endif %}">{% if variant.on_hand > 0 %}In stock{% else %}Out of stock{% endif %}</span></span>
+            <span class="variant-amount">₹{{ variant.effective_price|floatformat:2 }}{% if variant.sale_is_active %}<span class="sale-note">Sale</span>{% endif %}<span class="availability{% if not variant.available_quantity %} sold-out{% endif %}">{% if variant.available_quantity > 0 %}In stock{% else %}Out of stock{% endif %}</span></span>
           </a></li>
           {% endfor %}
         </ul>

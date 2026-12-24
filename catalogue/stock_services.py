@@ -1,4 +1,4 @@
-"""P01 ledger-backed stock; no holds, checkout or commercial availability promise."""
+"""Ledger-backed physical stock, protected against active P03 commitments."""
 import uuid
 
 from django.core.exceptions import PermissionDenied
@@ -66,6 +66,9 @@ def _post(actor, variant, *, operation_id, expected_revision, delta, reason,
     quantity = variant.on_hand + delta
     if not 0 <= quantity <= MAX_STOCK:
         raise CatalogueConflict("Adjustment would exceed the permitted stock bounds. Stock unchanged.")
+
+    if quantity < variant.reserved:
+        raise CatalogueConflict("Adjustment would break active stock reservations. Stock unchanged.")
 
     event = StockLedger.objects.create(
         store_id=actor.store_id, actor=actor, variant=variant, operation_id=operation_id,
